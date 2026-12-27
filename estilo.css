@@ -38,7 +38,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--acento); outlin
 .cine__fijado { position: sticky; top: 0; height: 100svh; min-height: 620px; overflow: hidden; isolation: isolate; background: #28332e; }
 .cine__video, .cine__poster, .cine__velo { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cine__video, .cine__poster { object-fit: cover; object-position: center 52%; }
-.cine__video { z-index: 1; opacity: 0; transition: opacity .3s ease; }
+.cine__video { z-index: 1; opacity: 1; transition: opacity .3s ease; }
 .cine__poster { z-index: 0; }
 .cine__velo { z-index: 2; background: linear-gradient(90deg, rgba(12,19,17,.76), rgba(12,19,17,.38) 48%, rgba(12,19,17,.1) 100%); }
 body.video-listo:not(.video-no-disponible) .cine__video { opacity: 1; }
