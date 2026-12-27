@@ -470,3 +470,64 @@ section[id] {
 .cabecera button:focus-visible {
   color: #000000;
 }
+/* Botón hamburguesa (oculto en escritorio) */
+.menu-hamburguesa-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(36, 28, 23, 0.22);
+  border-radius: 6px;
+  background: rgba(242, 236, 226, 0.95);
+  color: #111111;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .menu-hamburguesa-btn {
+    display: inline-flex;
+  }
+
+  /* Oculta la navegación en línea en móvil y la muestra como menú desplegable */
+  .cabecera nav,
+  .cabecera .navegacion {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 12px 16px 16px;
+    background: rgba(242, 236, 226, 0.98);
+    border-bottom: 1px solid rgba(36, 28, 23, 0.16);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+    z-index: 60;
+  }
+
+  .cabecera.menu-abierto nav,
+  .cabecera.menu-abierto .navegacion {
+    display: flex;
+  }
+
+  .cabecera.menu-abierto nav a,
+  .cabecera.menu-abierto nav button {
+    padding: 12px 4px;
+    border-bottom: 1px solid rgba(36, 28, 23, 0.08);
+    color: #111111;
+    text-align: left;
+  }
+
+  .cabecera.menu-abierto nav .boton,
+  .cabecera.menu-abierto nav [data-wa].boton {
+    margin-top: 10px;
+    text-align: center;
+    color: #ffffff;
+    border-bottom: none;
+  }
+}
