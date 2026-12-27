@@ -412,3 +412,32 @@ h1, h2, p { margin-top: 0; }
   .momento { display: none; }
   .momento:first-child { display: block; }
 }
+
+/* Zoom al pasar el mouse en los platos de la ruleta */
+[data-ruleta-item] {
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+[data-ruleta-item] img {
+  transition: transform 0.35s ease;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-ruleta-item]:hover img,
+  [data-ruleta-item]:focus-visible img {
+    transform: scale(1.08);
+  }
+}
+
+/* Zoom al hacer clic dentro del visor modal */
+#visor-zoom img {
+  cursor: zoom-in;
+  transition: transform 0.3s ease;
+}
+
+#visor-zoom img.zoom-activo {
+  transform: scale(1.6);
+  cursor: zoom-out;
+}
