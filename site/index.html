@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es-EC">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2ea">
+  <meta name="description" content="Cocina costeña ecuatoriana y shows en vivo en Rukutú, sector del rompeolas de Playas. Reserva por WhatsApp.">
+  <meta property="og:title" content="Rukutú | Cocina costeña en Playas">
+  <meta property="og:description" content="Platos de la costa ecuatoriana y shows en vivo viernes y sábados.">
+  <meta property="og:image" content="assets/arroz-marinero-web.jpg">
+  <title>Rukutú | Cocina costeña en Playas</title>
+  <link rel="preload" as="image" href="assets/arroz-marinero-web.jpg">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <a class="marca-texto" href="#inicio" aria-label="Rukutú, inicio">Rukutú</a>
+    <button class="menu-movil" type="button" aria-expanded="false" aria-controls="nav-principal">Menú</button>
+    <nav id="nav-principal" class="nav" aria-label="Navegación principal">
+      <a href="#menu">Menú</a>
+      <a href="#resenas">Reseñas</a>
+      <a href="#ubicacion">Ubícanos</a>
+    </nav>
+    <a class="boton boton--nav" data-wa href="#reservas">Reservar mesa</a>
+  </header>
+
+  <main id="contenido">
+    <section class="cine" id="inicio" aria-labelledby="titulo-principal">
+      <div class="cine__fijado">
+        <img class="cine__poster" src="assets/arroz-marinero-web.jpg" alt="Arroz marinero servido en una mesa" width="1600" height="1600">
+        <video class="cine__video" muted playsinline preload="metadata" aria-hidden="true">
+          <source src="assets/apertura.mp4" type="video/mp4">
+        </video>
+        <div class="cine__velo" aria-hidden="true"></div>
+        <div class="cine__contenido">
+          <div class="momento momento--activo" data-de="0" data-ate="0.28">
+            <p class="sobrelinea">Rukutú · Playas, Ecuador</p>
+            <h1 id="titulo-principal">Cocina costeña junto al rompeolas</h1>
+            <p class="apoyo">Platos del mar y shows en vivo viernes y sábados</p>
+            <a class="boton" data-wa href="#reservas">Reservar mesa</a>
+          </div>
+          <div class="momento" data-de="0.30" data-ate="0.55" aria-hidden="true">
+            <p class="sobrelinea">Sabores de la costa</p>
+            <h2>Platos típicos en Playas</h2>
+            <p class="apoyo">Sabores de la costa ecuatoriana en Rukutú</p>
+          </div>
+          <div class="momento" data-de="0.58" data-ate="0.78" aria-hidden="true">
+            <p class="sobrelinea">De martes a sábado</p>
+            <h2>12:00 a 23:00</h2>
+            <p class="apoyo">Ven a Rukutú en Playas</p>
+          </div>
+          <div class="momento" data-de="0.81" data-ate="1" aria-hidden="true">
+            <p class="sobrelinea">Viernes y sábados</p>
+            <h2>La noche tiene show</h2>
+            <p class="apoyo">Reserva por WhatsApp y ven a Rukutú</p>
+            <a class="boton" data-wa href="#reservas">Reservar mesa</a>
+          </div>
+        </div>
+        <div class="cine__barra" aria-hidden="true"><span></span></div>
+      </div>
+    </section>
+
+    <section class="seccion seccion--frase" id="conocenos">
+      <div class="contenedor frase-layout">
+        <h2>Conócenos</h2>
+        <p class="frase-grande">La cocina de la costa ecuatoriana, servida en Playas.</p>
+        <p class="texto-secundario">En Rukutú te esperamos desde el mediodía. Al caer la noche, los viernes y sábados hay shows en vivo.</p>
+      </div>
+    </section>
+
+    <section class="seccion menu-seccion" id="menu">
+      <div class="contenedor">
+        <div class="seccion-cabecera">
+          <div><p class="sobrelinea sobrelinea--oscura">De la costa</p><h2>Menú</h2></div>
+          <a class="enlace-flecha" data-wa href="#reservas">Consultar y reservar <span aria-hidden="true">↗</span></a>
+        </div>
+        <ul class="lista-menu" aria-label="Platos y precios confirmados">
+          <li><span>Arroz marinero</span><strong>$10</strong></li>
+          <li><span>Conchas asadas</span><strong>$12</strong></li>
+          <li><span>Corvina frita</span><strong>$11</strong></li>
+        </ul>
+        <div class="galeria-menu">
+          <div class="galeria-cabecera"><h3>Una mirada a la cocina</h3><p>Selecciona una foto para verla ampliada</p></div>
+          <div class="galeria-grid">
+            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Tigrillo con café" aria-label="Ampliar foto de tigrillo con café"><img src="assets/menu/tigrillo-cafe.jpg" alt="Tigrillo con café" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Tigrillo con café</figcaption></figure>
+            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Sopa de atún" aria-label="Ampliar foto de sopa de atún"><img src="assets/menu/sopa-atun.jpg" alt="Sopa de atún servida caliente" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Sopa de atún</figcaption></figure>
+            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Camarones a la parrilla" aria-label="Ampliar foto de camarones a la parrilla"><img src="assets/menu/camarones-parrilla.jpg" alt="Camarones a la parrilla con mantequilla de ajo" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Camarones a la parrilla</figcaption></figure>
+            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Ceviche mixto" aria-label="Ampliar foto de ceviche mixto"><img src="assets/menu/ceviche-mixto.jpg" alt="Ceviche mixto con camarón" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Ceviche mixto</figcaption></figure>
+            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Encocado de camarón" aria-label="Ampliar foto de encocado de camarón"><img src="assets/menu/encocado-camaron.jpg" alt="Encocado de camarón con arroz" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Encocado de camarón</figcaption></figure>
+            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Cóctel tropical" aria-label="Ampliar foto de cóctel tropical"><img src="assets/menu/coctel-tropical.jpg" alt="Cóctel tropical servido en una barra" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Cóctel tropical</figcaption></figure>
+            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Bolón de verde con huevo" aria-label="Ampliar foto de bolón de verde con huevo"><img src="assets/menu/bolon-verde-huevo.jpg" alt="Bolón de verde con huevo" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Bolón de verde con huevo</figcaption></figure>
+            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Pescado frito con plátano" aria-label="Ampliar foto de pescado frito con plátano"><img src="assets/menu/pescado-frito.jpg" alt="Pescado frito con plátano" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Pescado frito con plátano</figcaption></figure>
+            <figure class="plato"><button class="plato-foto" type="button" data-zoom data-titulo="Arroz marinero" aria-label="Ampliar foto de arroz marinero"><img src="assets/menu/arroz-marinero.jpg" alt="Arroz marinero con mariscos" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Arroz marinero</figcaption></figure>
+            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Cazuela de mariscos" aria-label="Ampliar foto de cazuela de mariscos"><img src="assets/menu/cazuela-mariscos.jpg" alt="Cazuela de mariscos" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Cazuela de mariscos</figcaption></figure>
+          </div>
+          <p class="nota-menu">Los ingredientes y precios de las fotos son propuestas. Confírmalos antes de publicar la carta; el arroz marinero conserva el precio que indicaste.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion shows-seccion" id="shows">
+      <video class="shows-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
+        <source src="assets/grupo-musical.mp4" type="video/mp4">
+      </video>
+      <div class="contenedor shows-layout">
+        <div><p class="sobrelinea sobrelinea--oscura">Cuando cae la tarde</p><h2>Shows en vivo</h2></div>
+        <div class="shows-copy">
+          <p class="frase-grande frase-grande--mediana">Viernes y sábados, la mesa se acompaña con música en vivo.</p>
+          <a class="enlace-flecha" data-wa href="#reservas">Reservar para el show <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion resenas-seccion" id="resenas" aria-labelledby="titulo-resenas">
+      <div class="contenedor">
+        <div class="resenas-cabecera"><p class="sobrelinea sobrelinea--oscura">Lo que cuentan quienes nos visitan</p><h2 id="titulo-resenas">Reseñas</h2></div>
+        <div class="resenas-lista">
+          <article class="resena"><p class="resena__estrellas"><span aria-hidden="true">★★★★★</span><span class="sr-only">5 de 5 estrellas</span></p><blockquote>“Muy buen servicio 👍, preciosa vista, les recomiendo una buena panceta crocante…”</blockquote><p class="resena__autor">Osmany Boucourt</p></article>
+          <article class="resena"><p class="resena__estrellas"><span aria-hidden="true">★★★★★</span><span class="sr-only">5 de 5 estrellas</span></p><blockquote>“Vale la pena visitar, tiene vistas espectaculares a la playa, y la comida es deliciosa 💗”</blockquote><p class="resena__autor">Rebeca Lopez</p></article>
+          <article class="resena"><p class="resena__estrellas"><span aria-hidden="true">★★★★★</span><span class="sr-only">5 de 5 estrellas</span></p><blockquote>“Muy bonito y la atención es súper buena están atentos a todo!”</blockquote><p class="resena__autor">Janessa Nuñez</p></article>
+          <article class="resena"><p class="resena__estrellas"><span aria-hidden="true">★★★★★</span><span class="sr-only">5 de 5 estrellas</span></p><blockquote>“Sol playa y rucutu lounge resto bar ven y visitanos con la mejor atención.”</blockquote><p class="resena__autor">wagner pino</p></article>
+          <article class="resena"><p class="resena__estrellas"><span aria-hidden="true">★★★★★</span><span class="sr-only">5 de 5 estrellas</span></p><blockquote>“Rucutu un restaurante que lleno todas mis expectativas, su comida deliciosa y muy buena atención”</blockquote><p class="resena__autor">Brigitte Quinde</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion reservas-seccion" id="reservas">
+      <div class="contenedor reservas-layout">
+        <div><p class="sobrelinea sobrelinea--clara">Tu mesa en Rukutú</p><h2>Reservas</h2></div>
+        <div><p class="reservas-grande">Cuéntanos por WhatsApp qué día quieres venir.</p><a class="boton boton--claro" data-wa href="#reservas">Reservar por WhatsApp</a></div>
+      </div>
+    </section>
+
+    <section class="seccion ubicacion-seccion" id="ubicacion">
+      <div class="contenedor ubicacion-layout">
+        <div><p class="sobrelinea sobrelinea--oscura">Ven a visitarnos</p><h2>Ubícanos</h2></div>
+        <address>Sector del rompeolas<br>Playas, Ecuador</address>
+        <div class="ubicacion-acciones"><p>Martes a sábado<br><strong>12:00 a 23:00</strong></p><a class="enlace-flecha" href="https://www.google.com/maps/search/?api=1&amp;query=Rukut%C3%BA%20sector%20del%20rompeolas%20Playas%20Ecuador" target="_blank" rel="noopener noreferrer">Buscar en el mapa <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="visor" id="visor-zoom" aria-labelledby="visor-titulo">
+    <button class="visor-cerrar" type="button" aria-label="Cerrar imagen ampliada">Cerrar <span aria-hidden="true">×</span></button>
+    <img id="visor-imagen" src="" alt="">
+    <h2 id="visor-titulo"></h2>
+    <div class="visor-ficha">
+      <div class="visor-ingredientes"><p class="visor-etiqueta">Ingredientes <span id="visor-ingredientes-estado">sugeridos</span></p><p id="visor-ingredientes"></p></div>
+      <div class="visor-precio"><p class="visor-etiqueta">Precio <span id="visor-precio-estado"></span></p><strong id="visor-precio"></strong></div>
+    </div>
+    <p class="visor-nota">Ingredientes sugeridos para esta presentación. Confirma la receta y disponibilidad; los precios propuestos también requieren confirmación.</p>
+  </dialog>
+
+  <footer class="pie">
+    <div class="contenedor pie__contenido">
+      <a class="marca-texto marca-texto--pie" href="#inicio">Rukutú</a>
+      <p>Sector del rompeolas · Playas, Ecuador</p>
+      <div class="pie__contactos"><a href="tel:+593994694351">+593 99 469 4351</a><a href="mailto:juancarloslara77@gmail.com">juancarloslara77@gmail.com</a></div>
+      <small>© <span id="anio">2026</span> Rukutú</small>
+    </div>
+  </footer>
+</body>
+</html>
