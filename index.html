@@ -36,30 +36,51 @@
         </video>
         <div class="cine__velo" aria-hidden="true"></div>
         <div class="cine__contenido">
-          <div class="momento momento--activo" data-de="0" data-ate="0.28">
-            <p class="sobrelinea">Rukutú · Playas, Ecuador</p>
-            <h1 id="titulo-principal">Cocina costeña junto al rompeolas</h1>
-            <p class="apoyo">Platos del mar y shows en vivo viernes y sábados</p>
-            <a class="boton" data-wa href="#reservas">Reservar mesa</a>
-          </div>
-          <div class="momento" data-de="0.30" data-ate="0.55" aria-hidden="true">
-            <p class="sobrelinea">Sabores de la costa</p>
-            <h2>Platos típicos en Playas</h2>
-            <p class="apoyo">Sabores de la costa ecuatoriana en Rukutú</p>
-          </div>
-          <div class="momento" data-de="0.58" data-ate="0.78" aria-hidden="true">
-            <p class="sobrelinea">De martes a sábado</p>
-            <h2>12:00 a 23:00</h2>
-            <p class="apoyo">Ven a Rukutú en Playas</p>
-          </div>
-          <div class="momento" data-de="0.81" data-ate="1" aria-hidden="true">
-            <p class="sobrelinea">Viernes y sábados</p>
-            <h2>La noche tiene show</h2>
-            <p class="apoyo">Reserva por WhatsApp y ven a Rukutú</p>
-            <a class="boton" data-wa href="#reservas">Reservar mesa</a>
-          </div>
-        </div>
-        <div class="cine__barra" aria-hidden="true"><span></span></div>
+  <div class="cine__relato cine__relato--activo" data-tramo="0" aria-hidden="false">
+    <p class="sobrelinea">Rukutú · Playas, Ecuador</p>
+    <h1 id="titulo-principal">Cocina costeña junto al rompeolas</h1>
+    <p class="apoyo">Platos del mar y shows en vivo viernes y sábados.</p>
+    <div class="cine__acciones">
+      <a class="boton" data-wa href="#reservas">Reservar mesa</a>
+    </div>
+  </div>
+
+  <div class="cine__relato" data-tramo="1" aria-hidden="true">
+    <p class="sobrelinea">Brisa, fuego y producto fresco</p>
+    <h2>Sabores que llegan del mar</h2>
+    <p class="apoyo">Mariscos del día, conchas asadas y recetas de la costa en Playas.</p>
+    <div class="cine__acciones">
+      <a class="boton" data-wa href="#reservas">Reservar mesa</a>
+    </div>
+  </div>
+
+  <div class="cine__relato" data-tramo="2" aria-hidden="true">
+    <p class="sobrelinea">Un lugar para encontrarse</p>
+    <h2>Mesas frente al mar</h2>
+    <p class="apoyo">Para almuerzos en familia, tardes de copas y noches de encuentro.</p>
+    <div class="cine__acciones">
+      <a class="boton" data-wa href="#reservas">Reservar mesa</a>
+    </div>
+  </div>
+
+  <div class="cine__relato" data-tramo="3" aria-hidden="true">
+    <p class="sobrelinea">Tu próxima visita a Playas</p>
+    <h2>Reserva tu mesa o explora la carta</h2>
+    <p class="apoyo">Te esperamos en Rukutú, junto al rompeolas.</p>
+    <div class="cine__acciones">
+      <a class="boton" data-wa href="#reservas">Reservar mesa</a>
+      <a class="cine__enlace" href="#menu">Explorar el menú <span aria-hidden="true">↘</span></a>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="cine__sin-js">
+      <p class="sobrelinea">Rukutú · Playas, Ecuador</p>
+      <p>Cocina costeña junto al rompeolas. Mariscos del día, conchas asadas y recetas de la costa. Un lugar para almuerzos en familia, tardes de copas y noches de encuentro.</p>
+      <a class="boton" data-wa href="#reservas">Reservar mesa</a>
+    </div>
+  </noscript>
+</div>        <div class="cine__barra" aria-hidden="true"><span></span></div>
       </div>
     </section>
 
