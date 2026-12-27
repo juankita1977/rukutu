@@ -498,5 +498,48 @@
   });
 })();
 </script>
+          <script>
+(() => {
+  const cabecera = document.querySelector(".cabecera");
+  const nav = cabecera?.querySelector("nav, .navegacion");
+  if (!cabecera || !nav) return;
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "menu-hamburguesa-btn";
+  btn.setAttribute("aria-label", "Abrir menú");
+  btn.setAttribute("aria-expanded", "false");
+  btn.textContent = "☰";
+
+  cabecera.appendChild(btn);
+
+  const cerrarMenu = () => {
+    cabecera.classList.remove("menu-abierto");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", "Abrir menú");
+    btn.textContent = "☰";
+  };
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const abierto = cabecera.classList.toggle("menu-abierto");
+    btn.setAttribute("aria-expanded", String(abierto));
+    btn.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
+    btn.textContent = abierto ? "✕" : "☰";
+  });
+
+  nav.querySelectorAll("a, button").forEach((item) => {
+    item.addEventListener("click", cerrarMenu);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!cabecera.contains(e.target)) cerrarMenu();
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 768) cerrarMenu();
+  });
+})();
+</script>
 </body>
 </html>
