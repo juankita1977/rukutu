@@ -441,3 +441,18 @@ h1, h2, p { margin-top: 0; }
   transform: scale(1.6);
   cursor: zoom-out;
 }
+/* Header fijo con fondo acorde a la paleta de Rukutú */
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(242, 236, 226, 0.92);
+  border-bottom: 1px solid rgba(36, 28, 23, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Compensa la altura del header al saltar a secciones con #ancla */
+section[id] {
+  scroll-margin-top: 84px;
+}
