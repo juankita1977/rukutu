@@ -456,3 +456,17 @@ h1, h2, p { margin-top: 0; }
 section[id] {
   scroll-margin-top: 84px;
 }
+/* Texto del header en negro */
+.cabecera,
+.cabecera a,
+.cabecera button,
+.cabecera .marca-texto {
+  color: #111111;
+}
+
+.cabecera a:hover,
+.cabecera a:focus-visible,
+.cabecera button:hover,
+.cabecera button:focus-visible {
+  color: #000000;
+}
