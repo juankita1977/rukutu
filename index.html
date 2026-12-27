@@ -411,5 +411,63 @@
       <small>© <span id="anio">2026</span> Rukutú</small>
     </div>
   </footer>
+
+  <script>
+(() => {
+  const seccion = document.querySelector(".cine");
+  const fijo = seccion?.querySelector(".cine__fijado");
+  const contenido = seccion?.querySelector(".cine__contenido");
+  const tramos = [...(contenido?.querySelectorAll("[data-tramo]") || [])];
+
+  if (!seccion || !fijo || tramos.length < 2) return;
+
+  const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function activar(indice) {
+    tramos.forEach((tramo, posicion) => {
+      const activo = posicion === indice;
+      tramo.classList.toggle("cine__relato--activo", activo);
+      tramo.setAttribute("aria-hidden", String(!activo));
+    });
+  }
+
+  if (reducirMovimiento.matches) {
+    tramos.forEach((tramo) => {
+      tramo.classList.remove("cine__relato--activo");
+      tramo.setAttribute("aria-hidden", "false");
+    });
+    return;
+  }
+
+  let pendiente = false;
+
+  function actualizarTramo() {
+    pendiente = false;
+
+    const distancia = Math.max(
+      1,
+      seccion.offsetHeight - fijo.getBoundingClientRect().height
+    );
+    const avance = Math.max(0, -seccion.getBoundingClientRect().top);
+    const progreso = Math.min(0.999999, avance / distancia);
+    const indice = Math.min(
+      tramos.length - 1,
+      Math.floor(progreso * tramos.length)
+    );
+
+    activar(indice);
+  }
+
+  function programarActualizacion() {
+    if (pendiente) return;
+    pendiente = true;
+    window.requestAnimationFrame(actualizarTramo);
+  }
+
+  window.addEventListener("scroll", programarActualizacion, { passive: true });
+  window.addEventListener("resize", programarActualizacion);
+  actualizarTramo();
+})();
+</script>
 </body>
 </html>
