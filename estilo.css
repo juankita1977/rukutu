@@ -45,6 +45,103 @@ body.video-listo:not(.video-no-disponible) .cine__video { opacity: 1; }
 .cine__contenido { position: absolute; z-index: 3; top: 50%; left: max(8vw, calc((100vw - var(--ancho)) / 2)); width: min(600px, 76vw); color: var(--claro); transform: translateY(-44%); }
 .momento { position: absolute; top: 0; left: 0; width: 100%; opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .35s ease, transform .35s ease, visibility .35s; }
 .momento--activo { position: relative; opacity: 1; visibility: visible; transform: translateY(0); }
+
+.cine__relato {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition:
+    opacity .35s ease,
+    transform .35s ease,
+    visibility 0s linear .35s;
+}
+
+.cine__relato--activo {
+  position: relative;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.cine__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 24px;
+}
+
+.cine__enlace {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  color: var(--claro);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 253, 247, .55);
+}
+
+.cine__enlace span {
+  color: #f0a285;
+  font-size: 20px;
+}
+
+.cine__enlace:focus-visible {
+  outline: 2px solid var(--claro);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cine__relato,
+  .cine__relato--activo {
+    transition: none;
+    transform: none;
+  }
+
+  .cine__relato {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    margin-top: 26px;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .cine__relato:first-child {
+    margin-top: 0;
+  }
+
+  .cine__relato[aria-hidden="true"] {
+    display: block;
+  }
+
+  .cine {
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .cine__fijado {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .cine__contenido {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(600px, calc(100% - 44px));
+    margin: 110px auto 42px;
+    transform: none;
+  }
+}
 .sobrelinea { margin: 0 0 18px; font-size: 13px; letter-spacing: .04em; }
 h1, h2, p { margin-top: 0; }
 .cine h1, .cine h2 { max-width: 650px; margin-bottom: 18px; font: 400 clamp(48px, 7.2vw, 96px)/.98 var(--titulo); letter-spacing: -.055em; }
