@@ -469,5 +469,21 @@
   actualizarTramo();
 })();
 </script>
+  <script>
+(() => {
+  const cfg = window.RUKUTU || {};
+  const numero = String(cfg.whatsapp || "593994694351").replace(/\D/g, "");
+  const texto = encodeURIComponent(
+    cfg.mensaje || "Hola, Rukutú. Quisiera consultar una reserva."
+  );
+  const url = `https://wa.me/${numero}?text=${texto}`;
+
+  document.querySelectorAll("[data-wa]").forEach((enlace) => {
+    enlace.setAttribute("href", url);
+    enlace.setAttribute("target", "_blank");
+    enlace.setAttribute("rel", "noopener noreferrer");
+  });
+})();
+</script>
 </body>
 </html>
