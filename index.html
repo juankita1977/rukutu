@@ -82,23 +82,170 @@
           <li><span>Conchas asadas</span><strong>$12</strong></li>
           <li><span>Corvina frita</span><strong>$11</strong></li>
         </ul>
-        <div class="galeria-menu">
-          <div class="galeria-cabecera"><h3>Una mirada a la cocina</h3><p>Selecciona una foto para verla ampliada</p></div>
-          <div class="galeria-grid">
-            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Tigrillo con café" aria-label="Ampliar foto de tigrillo con café"><img src="assets/menu/tigrillo-cafe.jpg" alt="Tigrillo con café" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Tigrillo con café</figcaption></figure>
-            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Sopa de atún" aria-label="Ampliar foto de sopa de atún"><img src="assets/menu/sopa-atun.jpg" alt="Sopa de atún servida caliente" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Sopa de atún</figcaption></figure>
-            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Camarones a la parrilla" aria-label="Ampliar foto de camarones a la parrilla"><img src="assets/menu/camarones-parrilla.jpg" alt="Camarones a la parrilla con mantequilla de ajo" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Camarones a la parrilla</figcaption></figure>
-            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Ceviche mixto" aria-label="Ampliar foto de ceviche mixto"><img src="assets/menu/ceviche-mixto.jpg" alt="Ceviche mixto con camarón" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Ceviche mixto</figcaption></figure>
-            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Encocado de camarón" aria-label="Ampliar foto de encocado de camarón"><img src="assets/menu/encocado-camaron.jpg" alt="Encocado de camarón con arroz" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Encocado de camarón</figcaption></figure>
-            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Cóctel tropical" aria-label="Ampliar foto de cóctel tropical"><img src="assets/menu/coctel-tropical.jpg" alt="Cóctel tropical servido en una barra" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Cóctel tropical</figcaption></figure>
-            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Bolón de verde con huevo" aria-label="Ampliar foto de bolón de verde con huevo"><img src="assets/menu/bolon-verde-huevo.jpg" alt="Bolón de verde con huevo" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Bolón de verde con huevo</figcaption></figure>
-            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Pescado frito con plátano" aria-label="Ampliar foto de pescado frito con plátano"><img src="assets/menu/pescado-frito.jpg" alt="Pescado frito con plátano" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Pescado frito con plátano</figcaption></figure>
-            <figure class="plato"><button class="plato-foto" type="button" data-zoom data-titulo="Arroz marinero" aria-label="Ampliar foto de arroz marinero"><img src="assets/menu/arroz-marinero.jpg" alt="Arroz marinero con mariscos" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Arroz marinero</figcaption></figure>
-            <figure class="plato" data-amostra><button class="plato-foto" type="button" data-zoom data-titulo="Cazuela de mariscos" aria-label="Ampliar foto de cazuela de mariscos"><img src="assets/menu/cazuela-mariscos.jpg" alt="Cazuela de mariscos" loading="lazy" width="1440" height="1440"><span class="lupa" aria-hidden="true">＋</span></button><figcaption>Cazuela de mariscos</figcaption></figure>
-          </div>
-          <p class="nota-menu">Los ingredientes y precios de las fotos son propuestas. Confírmalos antes de publicar la carta; el arroz marinero conserva el precio que indicaste.</p>
-        </div>
-      </div>
+        <div class="galeria-menu" data-ruleta>
+  <div class="galeria-cabecera">
+    <div>
+      <h3>Una mirada a la cocina</h3>
+      <p>Elige un plato para centrarlo y ver su ficha</p>
+    </div>
+    <div class="ruleta__controles" aria-label="Controles de la ruleta">
+      <button type="button" data-ruleta-anterior aria-label="Centrar plato anterior">←</button>
+      <button type="button" data-ruleta-siguiente aria-label="Centrar plato siguiente">→</button>
+    </div>
+  </div>
+
+  <div class="ruleta__pista"
+       tabindex="0"
+       role="region"
+       aria-roledescription="carrusel"
+       aria-label="Ruleta de 11 platos. Usa las flechas para recorrerlos.">
+
+    <figure class="plato">
+      <button class="plato-foto" type="button" data-ruleta-item
+        data-nombre="Tigrillo con café"
+        data-descripcion="Plátano verde majado con queso y huevo, servido con café."
+        data-ingredientes="Plátano verde, queso fresco, huevo, cebolla y café."
+        data-precio="$10" data-precio-estado="propuesto"
+        aria-label="Ver Tigrillo con café, precio propuesto de 10 dólares">
+        <img src="assets/menu/tigrillo-cafe.jpg" alt="Tigrillo con café" loading="lazy" width="1440" height="1440">
+        <span class="lupa" aria-hidden="true">＋</span>
+      </button>
+      <figcaption>Tigrillo con café</figcaption>
+    </figure>
+
+    <figure class="plato">
+      <button class="plato-foto" type="button" data-ruleta-item
+        data-nombre="Sopa de atún"
+        data-descripcion="Sopa costeña de atún con yuca y aliño criollo."
+        data-ingredientes="Atún, yuca, tomate, cebolla y cilantro."
+        data-precio="$11" data-precio-estado="propuesto"
+        aria-label="Ver Sopa de atún, precio propuesto de 11 dólares">
+        <img src="assets/menu/sopa-atun.jpg" alt="Sopa de atún servida caliente" loading="lazy" width="1440" height="1440">
+        <span class="lupa" aria-hidden="true">＋</span>
+      </button>
+      <figcaption>Sopa de atún</figcaption>
+    </figure>
+
+    <figure class="plato">
+      <button class="plato-foto" type="button" data-ruleta-item
+        data-nombre="Camarones a la parrilla"
+        data-descripcion="Camarones a la parrilla con mantequilla de ajo y limón."
+        data-ingredientes="Camarones, ajo, mantequilla, limón y perejil."
+        data-precio="$14" data-precio-estado="propuesto"
+        aria-label="Ver Camarones a la parrilla, precio propuesto de 14 dólares">
+        <img src="assets/menu/camarones-parrilla.jpg" alt="Camarones a la parrilla con mantequilla de ajo" loading="lazy" width="1440" height="1440">
+        <span class="lupa" aria-hidden="true">＋</span>
+      </button>
+      <figcaption>Camarones a la parrilla</figcaption>
+    </figure>
+
+    <figure class="plato">
+      <button class="plato-foto" type="button" data-ruleta-item
+        data-nombre="Ceviche mixto"
+        data-descripcion="Ceviche fresco de mariscos con cítricos y vegetales."
+        data-ingredientes="Camarón, pescado, cebolla, tomate, limón y cilantro."
+        data-precio="$13" data-precio-estado="propuesto"
+        aria-label="Ver Ceviche mixto, precio propuesto de 13 dólares">
+        <img src="assets/menu/ceviche-mixto.jpg" alt="Ceviche mixto con camarón" loading="lazy" width="1440" height="1440">
+        <span class="lupa" aria-hidden="true">＋</span>
+      </button>
+      <figcaption>Ceviche mixto</figcaption>
+    </figure>
+
+    <figure class="plato">
+      <button class="plato-foto" type="button" data-ruleta-item
+        data-nombre="Encocado de camarón"
+        data-descripcion="Camarones en salsa de coco, acompañados de arroz."
+        data-ingredientes="Camarón, leche de coco, cebolla, pimiento y arroz."
+        data-precio="$14" data-precio-estado="propuesto"
+        aria-label="Ver Encocado de camarón, precio propuesto de 14 dólares">
+        <img src="assets/menu/encocado-camaron.jpg" alt="Encocado de camarón con arroz" loading="lazy" width="1440" height="1440">
+        <span class="lupa" aria-hidden="true">＋</span>
+      </button>
+      <figcaption>Encocado de camarón</figcaption>
+    </figure>
+
+    <figure class="plato">
+      <button class="plato-foto" type="button" data-ruleta-item
+        data-nombre="Cóctel tropical"
+        data-descripcion="Bebida frutal refrescante con notas cítricas."
+        data-ingredientes="Piña, naranja, limón y frutas de temporada."
+        data-precio="$10" data-precio-estado="propuesto"
+        aria-label="Ver Cóctel tropical, precio propuesto de 10 dólares">
+        <img src="assets/menu/coctel-tropical.jpg" alt="Cóctel tropical servido en una barra" loading="lazy" width="1440" height="1440">
+        <span class="lupa" aria-hidden="true">＋</span>
+      </button>
+      <figcaption>Cóctel tropical</figcaption>
+    </figure>
+
+    <figure class="plato">
+      <button class="plato-foto" type="button" data-ruleta-item
+        data-nombre="Bolón de verde con huevo"
+        data-descripcion="Bolón de plátano verde acompañado de huevo."
+        data-ingredientes="Plátano verde, queso, huevo y aliño."
+        data-precio="$10" data-precio-estado="propuesto"
+        aria-label="Ver Bolón de verde con huevo, precio propuesto de 10 dólares">
+        <img src="assets/menu/bolon-verde-huevo.jpg" alt="Bolón de verde con huevo" loading="lazy" width="1440" height="1440">
+        <span class="lupa" aria-hidden="true">＋</span>
+      </button>
+      <figcaption>Bolón de verde con huevo</figcaption>
+    </figure>
+
+    <figure class="plato">
+      <button class="plato-foto" type="button" data-ruleta-item
+        data-nombre="Corvina frita"
+        data-descripcion="Corvina frita acompañada de plátano y limón."
+        data-ingredientes="Corvina, plátano, limón, sal y aliño."
+        data-precio="$11" data-precio-estado="confirmado"
+        aria-label="Ver Corvina frita, precio confirmado de 11 dólares">
+        <img src="assets/menu/pescado-frito.jpg" alt="Pescado frito con plátano" loading="lazy" width="1440" height="1440">
+        <span class="lupa" aria-hidden="true">＋</span>
+      </button>
+      <figcaption>Corvina frita</figcaption>
+    </figure>
+
+    <figure class="plato">
+      <button class="plato-foto" type="button" data-ruleta-item
+        data-nombre="Arroz marinero"
+        data-descripcion="Arroz costeño preparado con mariscos y aliño."
+        data-ingredientes="Arroz, camarón, concha, calamar, pimiento y cilantro."
+        data-precio="$10" data-precio-estado="confirmado"
+        aria-label="Ver Arroz marinero, precio confirmado de 10 dólares">
+        <img src="assets/menu/arroz-marinero.jpg" alt="Arroz marinero con mariscos" loading="lazy" width="1440" height="1440">
+        <span class="lupa" aria-hidden="true">＋</span>
+      </button>
+      <figcaption>Arroz marinero</figcaption>
+    </figure>
+
+    <figure class="plato">
+      <button class="plato-foto" type="button" data-ruleta-item
+        data-nombre="Cazuela de mariscos"
+        data-descripcion="Cazuela costeña de verde y mariscos."
+        data-ingredientes="Plátano verde, camarón, pescado, concha y maní."
+        data-precio="$15" data-precio-estado="propuesto"
+        aria-label="Ver Cazuela de mariscos, precio propuesto de 15 dólares">
+        <img src="assets/menu/cazuela-mariscos.jpg" alt="Cazuela de mariscos" loading="lazy" width="1440" height="1440">
+        <span class="lupa" aria-hidden="true">＋</span>
+      </button>
+      <figcaption>Cazuela de mariscos</figcaption>
+    </figure>
+
+    <figure class="plato">
+      <button class="plato-foto plato-foto--texto" type="button" data-ruleta-item
+        data-nombre="Conchas asadas"
+        data-descripcion="Conchas asadas al momento, con aliño costeño."
+        data-ingredientes="Conchas, ajo, limón, mantequilla y cilantro."
+        data-precio="$12" data-precio-estado="confirmado"
+        aria-label="Ver Conchas asadas, precio confirmado de 12 dólares">
+        <span class="plato__sin-foto" aria-hidden="true">Rukutú<br>del mar</span>
+        <span class="lupa" aria-hidden="true">＋</span>
+      </button>
+      <figcaption>Conchas asadas</figcaption>
+    </figure>
+  </div>
+
+  <p class="nota-menu">Los precios de las fotos son propuestas. Arroz marinero, conchas asadas y corvina frita conservan los precios que indicaste. Confirma ingredientes y disponibilidad antes de publicar la carta.</p>
+</div> 
     </section>
 
     <section class="seccion shows-seccion" id="shows">
@@ -147,6 +294,7 @@
     <button class="visor-cerrar" type="button" aria-label="Cerrar imagen ampliada">Cerrar <span aria-hidden="true">×</span></button>
     <img id="visor-imagen" src="" alt="">
     <h2 id="visor-titulo"></h2>
+    <p class="visor-descripcion" id="visor-descripcion"></p>
     <div class="visor-ficha">
       <div class="visor-ingredientes"><p class="visor-etiqueta">Ingredientes <span id="visor-ingredientes-estado">sugeridos</span></p><p id="visor-ingredientes"></p></div>
       <div class="visor-precio"><p class="visor-etiqueta">Precio <span id="visor-precio-estado"></span></p><strong id="visor-precio"></strong></div>
