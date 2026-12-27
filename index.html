@@ -483,5 +483,20 @@
   });
 })();
 </script>
+          <script>
+(() => {
+  const dialogo = document.querySelector("#visor-zoom");
+  const img = dialogo?.querySelector("img");
+  if (!dialogo || !img) return;
+
+  img.addEventListener("click", () => {
+    img.classList.toggle("zoom-activo");
+  });
+
+  dialogo.addEventListener("close", () => {
+    img.classList.remove("zoom-activo");
+  });
+})();
+</script>
 </body>
 </html>
