@@ -301,7 +301,87 @@
     </div>
     <p class="visor-nota">Ingredientes sugeridos para esta presentación. Confirma la receta y disponibilidad; los precios propuestos también requieren confirmación.</p>
   </dialog>
+<script>
+(() => {
+  const ruleta = document.querySelector("[data-ruleta]");
+  if (!ruleta) return;
 
+  const pista = ruleta.querySelector(".ruleta__pista");
+  const platos = [...ruleta.querySelectorAll("[data-ruleta-item]")];
+  const anterior = ruleta.querySelector("[data-ruleta-anterior]");
+  const siguiente = ruleta.querySelector("[data-ruleta-siguiente]");
+  const dialogo = document.querySelector("#visor-zoom");
+  const imagen = document.querySelector("#visor-imagen");
+  const titulo = document.querySelector("#visor-titulo");
+  const descripcion = document.querySelector("#visor-descripcion");
+  const ingredientes = document.querySelector("#visor-ingredientes");
+  const precio = document.querySelector("#visor-precio");
+  const precioEstado = document.querySelector("#visor-precio-estado");
+  const cerrar = dialogo?.querySelector(".visor-cerrar");
+
+  if (!pista || !dialogo || platos.length === 0) return;
+
+  let indiceActivo = 0;
+  const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function centrar(boton, indice) {
+    indiceActivo = indice;
+    platos.forEach((item, i) => {
+      const figura = item.closest(".plato");
+      const activo = i === indice;
+      figura?.classList.toggle("is-active", activo);
+      item.setAttribute("aria-pressed", String(activo));
+    });
+
+    boton.scrollIntoView({
+      behavior: movimientoReducido.matches ? "auto" : "smooth",
+      block: "nearest",
+      inline: "center"
+    });
+  }
+
+  function mover(paso) {
+    const siguienteIndice = (indiceActivo + paso + platos.length) % platos.length;
+    centrar(platos[siguienteIndice], siguienteIndice);
+  }
+
+  anterior?.addEventListener("click", () => mover(-1));
+  siguiente?.addEventListener("click", () => mover(1));
+
+  platos.forEach((boton, indice) => {
+    boton.setAttribute("aria-pressed", "false");
+
+    boton.addEventListener("click", () => {
+      centrar(boton, indice);
+
+      const foto = boton.querySelector("img");
+      if (foto) {
+        imagen.hidden = false;
+        imagen.src = foto.getAttribute("src");
+        imagen.alt = foto.alt;
+      } else {
+        imagen.removeAttribute("src");
+        imagen.alt = "";
+        imagen.hidden = true;
+      }
+
+      titulo.textContent = boton.dataset.nombre || "";
+      descripcion.textContent = boton.dataset.descripcion || "";
+      ingredientes.textContent = boton.dataset.ingredientes || "Consulta los ingredientes con el restaurante.";
+      precio.textContent = boton.dataset.precio || "Consultar";
+      precioEstado.textContent = boton.dataset.precioEstado || "propuesto";
+
+      if (!dialogo.open) dialogo.showModal();
+    });
+  });
+
+  cerrar?.addEventListener("click", () => dialogo.close());
+
+  dialogo.addEventListener("click", (evento) => {
+    if (evento.target === dialogo) dialogo.close();
+  });
+})();
+</script>
   <footer class="pie">
     <div class="contenedor pie__contenido">
       <a class="marca-texto marca-texto--pie" href="#inicio">Rukutú</a>
