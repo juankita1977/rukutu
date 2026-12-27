@@ -531,3 +531,7 @@ section[id] {
     border-bottom: none;
   }
 }
+.cabecera .boton,
+.cabecera [data-wa].boton {
+  color: #ffffff;
+}
