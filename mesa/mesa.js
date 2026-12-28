@@ -4,12 +4,14 @@ const cfg = window.APP_CONFIG;
 const supabase = createClient(cfg.supabase.url, cfg.supabase.anonKey);
 
 const params = new URLSearchParams(window.location.search);
-const numeroMesa = Math.max(1, Number(params.get("mesa")) || 1);
+let numeroMesa = Math.max(1, Number(params.get("mesa")) || 1);
 
-document.getElementById("titulo-marca").textContent = cfg.marca || "Restaurante";
-document.getElementById("badge-mesa").textContent = `Mesa ${numeroMesa}`;
-document.getElementById("subtitulo-mesa").textContent = `Pedido directo desde Mesa ${numeroMesa}`;
+document.getElementById("titulo-marca").textContent = cfg.marca || "Rukutú";
 
+const selectorMesa = document.getElementById("selector-mesa");
+const badgeMesa = document.getElementById("badge-mesa");
+const subtituloMesa = document.getElementById("subtitulo-mesa");
+const filtrosEl = document.getElementById("filtros-categoria");
 const listaEl = document.getElementById("lista-platos");
 const cantEl = document.getElementById("cant-items");
 const totalEl = document.getElementById("total-estimado");
@@ -39,8 +41,53 @@ const SVG_PLACEHOLDER =
     </svg>`
   );
 
+let todosLosPlatos = [];
+let categoriaActiva = "Todos";
 const carrito = new Map(); // plato_id -> { plato, cantidad, nota }
 const fmt = (n) => `$${(Number(n) || 0).toFixed(2)}`;
+
+function aplicarMesaUI(mesaNum) {
+  numeroMesa = Math.max(1, Number(mesaNum) || 1);
+  badgeMesa.textContent = `Mesa ${numeroMesa}`;
+  subtituloMesa.textContent = `Pedido directo desde Mesa ${numeroMesa}`;
+  selectorMesa.value = String(numeroMesa);
+
+  const url = new URL(window.location.href);
+  url.searchParams.set("mesa", String(numeroMesa));
+  window.history.replaceState({}, "", url);
+}
+
+async function cargarMesas() {
+  const mesasRespaldo = [
+    { numero: 1, etiqueta: "Mesa 1" },
+    { numero: 2, etiqueta: "Mesa 2" },
+    { numero: 3, etiqueta: "Mesa 3" },
+    { numero: 4, etiqueta: "Terraza 4" }
+  ];
+
+  const { data, error } = await supabase
+    .from("mesas")
+    .select("numero, etiqueta")
+    .eq("activa", true)
+    .order("numero", { ascending: true });
+
+  const mesas = !error && data?.length ? data : mesasRespaldo;
+
+  if (!mesas.some((m) => Number(m.numero) === numeroMesa)) {
+    mesas.push({ numero: numeroMesa, etiqueta: `Mesa ${numeroMesa}` });
+    mesas.sort((a, b) => Number(a.numero) - Number(b.numero));
+  }
+
+  selectorMesa.innerHTML = mesas
+    .map((m) => `<option value="${m.numero}">${m.etiqueta || `Mesa ${m.numero}`}</option>`)
+    .join("");
+
+  aplicarMesaUI(numeroMesa);
+}
+
+selectorMesa.addEventListener("change", (e) => {
+  aplicarMesaUI(e.target.value);
+});
 
 function resolverFoto(plato) {
   if (plato.imagen_url && plato.imagen_url.trim()) return plato.imagen_url.trim();
@@ -79,33 +126,48 @@ function cambiarCantidad(plato, delta) {
   renderResumen();
 }
 
-async function init() {
-  const { data: platos, error } = await supabase
-    .from("platos")
-    .select("id, slug, nombre, descripcion, precio, categoria, imagen_url")
-    .eq("disponible", true)
-    .order("orden", { ascending: true });
+function renderFiltros() {
+  const categorias = ["Todos", ...new Set(todosLosPlatos.map((p) => p.categoria || "Carta"))];
+  filtrosEl.innerHTML = "";
+  categorias.forEach((cat) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `chip ${cat === categoriaActiva ? "activa" : ""}`;
+    btn.textContent = cat;
+    btn.addEventListener("click", () => {
+      categoriaActiva = cat;
+      renderFiltros();
+      renderPlatos();
+    });
+    filtrosEl.appendChild(btn);
+  });
+}
 
-  if (error) {
-    listaEl.innerHTML = `<p>Error cargando carta: ${error.message}</p>`;
-    return;
-  }
+function renderPlatos() {
+  const visibles =
+    categoriaActiva === "Todos"
+      ? todosLosPlatos
+      : todosLosPlatos.filter((p) => (p.categoria || "Carta") === categoriaActiva);
 
-  if (!platos?.length) {
-    listaEl.innerHTML = "<p>No hay platos disponibles por ahora.</p>";
+  if (!visibles.length) {
+    listaEl.innerHTML = "<p>No hay platos disponibles en esta categoría.</p>";
     return;
   }
 
   listaEl.innerHTML = "";
-  platos.forEach((plato) => {
+  visibles.forEach((plato) => {
+    const actual = carrito.get(plato.id);
+    const qtyActual = actual ? actual.cantidad : 0;
+    const notaActual = actual ? actual.nota : "";
     const fotoSrc = resolverFoto(plato);
+
     const card = document.createElement("article");
     card.className = "card";
     card.innerHTML = `
       <div class="thumb-wrap">
         <img src="${fotoSrc}" alt="${plato.nombre}" loading="lazy" />
       </div>
-      <div class="card-body" style="flex:1;">
+      <div class="card-body">
         <div class="card-top">
           <div>
             <div class="cat">${plato.categoria || "Carta"}</div>
@@ -114,12 +176,12 @@ async function init() {
           <div class="precio">${fmt(plato.precio)}</div>
         </div>
         <p class="desc">${plato.descripcion || ""}</p>
-        <input class="nota-input" type="text" placeholder="Nota del plato (ej. sin ají)" data-nota="${plato.id}" />
+        <input class="nota-input" type="text" placeholder="Nota del plato (ej. sin ají)" value="${notaActual.replace(/"/g, "&quot;")}" data-nota="${plato.id}" />
         <div class="card-foot">
           <small style="color:#78716c;">Disponible en mesa</small>
           <div class="controls">
             <button class="btn-qty" type="button" data-menos="${plato.id}">-</button>
-            <strong data-qty="${plato.id}">0</strong>
+            <strong data-qty="${plato.id}">${qtyActual}</strong>
             <button class="btn-qty" type="button" data-mas="${plato.id}">+</button>
           </div>
         </div>
@@ -134,16 +196,35 @@ async function init() {
     card.querySelector(`[data-menos="${plato.id}"]`).addEventListener("click", () => cambiarCantidad(plato, -1));
     card.querySelector(`[data-mas="${plato.id}"]`).addEventListener("click", () => cambiarCantidad(plato, 1));
     card.querySelector(`[data-nota="${plato.id}"]`).addEventListener("input", (e) => {
-      const actual = carrito.get(plato.id);
-      if (actual) actual.nota = e.target.value;
+      const entry = carrito.get(plato.id);
+      if (entry) entry.nota = e.target.value;
     });
     listaEl.appendChild(card);
   });
 }
 
+async function init() {
+  await cargarMesas();
+
+  const { data: platos, error } = await supabase
+    .from("platos")
+    .select("id, slug, nombre, descripcion, precio, categoria, imagen_url")
+    .eq("disponible", true)
+    .order("orden", { ascending: true });
+
+  if (error) {
+    listaEl.innerHTML = `<p>Error cargando carta: ${error.message}</p>`;
+    return;
+  }
+
+  todosLosPlatos = platos || [];
+  renderFiltros();
+  renderPlatos();
+}
+
 btnEnviar.addEventListener("click", async () => {
   if (carrito.size === 0) {
-    mostrarMensaje("Selecciona al menos un plato antes de enviar.", true);
+    mostrarMensaje("Selecciona al menos un plato antes de enviar el pedido.", true);
     return;
   }
 
@@ -167,21 +248,20 @@ btnEnviar.addEventListener("click", async () => {
   });
 
   btnEnviar.disabled = false;
-  btnEnviar.textContent = "Enviar comanda";
+  btnEnviar.textContent = "Enviar pedido";
 
   if (error) {
-    mostrarMensaje(`No se pudo enviar: ${error.message}`, true);
+    mostrarMensaje(`No se pudo enviar el pedido: ${error.message}`, true);
     return;
   }
 
   const folio = data?.[0];
   carrito.clear();
-  document.querySelectorAll("[data-qty]").forEach((el) => (el.textContent = "0"));
-  document.querySelectorAll("[data-nota]").forEach((el) => (el.value = ""));
+  renderPlatos();
   renderResumen();
 
   mostrarMensaje(
-    `Comanda #${folio?.numero_comanda ?? ""} enviada a cocina. Total estimado: ${fmt(folio?.total_estimado)}.`
+    `Pedido #${folio?.numero_comanda ?? ""} enviado a cocina para Mesa ${numeroMesa}. Total estimado: ${fmt(folio?.total_estimado)}.`
   );
 });
 
