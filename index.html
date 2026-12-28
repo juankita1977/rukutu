@@ -599,7 +599,7 @@
   });
 })();
 </script>
-          <script>
+<script>
 (() => {
   const seccionMenu =
     document.querySelector("#menu") ||
@@ -608,6 +608,13 @@
 
   document.querySelector("#simulador-pedido")?.remove();
   document.querySelector("#badge-pedido-naranja")?.remove();
+
+  // Contenedor exacto de las fotos de la ruleta (con respaldo a la sección)
+  const primerPlato = seccionMenu.querySelector("[data-ruleta-item]");
+  const contenedorRuleta =
+    primerPlato?.closest(".ruleta, .ruleta-platos, .galeria-platos, [data-ruleta]") ||
+    primerPlato?.parentElement ||
+    seccionMenu;
 
   const parsearPrecio = (valor) => {
     if (valor == null) return 0;
@@ -635,6 +642,7 @@
   });
 
   const pedido = new Map();
+  const fmt = (n) => `$${(Number(n) || 0).toFixed(2)}`;
 
   const badge = document.createElement("div");
   badge.id = "badge-pedido-naranja";
@@ -646,12 +654,17 @@
     </div>
     <button type="button" class="pedido-naranja__limpiar" data-pedido-limpiar>Limpiar</button>
   `;
-  seccionMenu.prepend(badge);
+
+  // Inserta el cuadro justo debajo de las fotos de los platos
+  if (contenedorRuleta === seccionMenu) {
+    seccionMenu.appendChild(badge);
+  } else {
+    contenedorRuleta.insertAdjacentElement("afterend", badge);
+  }
 
   const totalEl = badge.querySelector("[data-pedido-total]");
   const cantEl = badge.querySelector("[data-pedido-cant]");
   const btnLimpiar = badge.querySelector("[data-pedido-limpiar]");
-  const fmt = (n) => `$${(Number(n) || 0).toFixed(2)}`;
 
   const renderBadge = () => {
     let total = 0;
@@ -664,127 +677,78 @@
     cantEl.textContent = String(cant);
   };
 
+  btnLimpiar.addEventListener("click", () => {
+    pedido.clear();
+    renderBadge();
+  });
+
   const buscarModal = () =>
     document.querySelector(
       "#visor-zoom, .visor-zoom, .modal-plato, [data-visor], [role='dialog']"
     );
 
-  let observer;
-  let sincronizando = false;
-  let timer = null;
+  const inyectarBotonEnModal = () => {
+    const modal = buscarModal();
+    if (!modal) return;
 
-  const pausarObserver = (fn) => {
-    if (observer) observer.disconnect();
-    try {
-      fn();
-    } finally {
-      if (observer) {
-        observer.observe(document.body, {
-          childList: true,
-          subtree: true,
-          attributes: true,
-          attributeFilter: ["class", "style", "open", "aria-hidden"],
-        });
-      }
+    const tituloEl = modal.querySelector(
+      "h2, h3, h4, .titulo, .visor__titulo, [data-visor-titulo]"
+    );
+    const descEl = modal.querySelector(
+      ".descripcion, .visor__descripcion, [data-visor-desc], p"
+    );
+    const nombre = (
+      modal.dataset.nombre ||
+      tituloEl?.textContent ||
+      "Plato seleccionado"
+    ).trim();
+    const clave = nombre.toLowerCase();
+    const precio =
+      parsearPrecio(modal.dataset.precio) ||
+      catalogo.get(clave)?.precio ||
+      parsearPrecio(modal.textContent) ||
+      0;
+
+    const destino = descEl?.parentElement || modal;
+    let btn = modal.querySelector(".btn-ingresar-pedido");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-ingresar-pedido";
+      destino.appendChild(btn);
     }
+
+    const actual = pedido.get(clave);
+    btn.dataset.clave = clave;
+    btn.dataset.nombre = nombre;
+    btn.dataset.precio = String(precio);
+    btn.textContent = actual
+      ? `Ingresar al pedido (${actual.cant} · ${fmt(precio)})`
+      : `Ingresar al pedido${precio > 0 ? ` · ${fmt(precio)}` : ""}`;
   };
 
-  const sincronizarBotonModal = () => {
-    if (sincronizando) return;
-    sincronizando = true;
+  document.addEventListener("click", (e) => {
+    const btnPedido = e.target.closest(".btn-ingresar-pedido");
+    if (btnPedido) {
+      e.preventDefault();
+      e.stopPropagation();
+      const clave = btnPedido.dataset.clave || "plato";
+      const nombre = btnPedido.dataset.nombre || "Plato seleccionado";
+      const precio = parseFloat(btnPedido.dataset.precio) || 0;
 
-    pausarObserver(() => {
-      const modal = buscarModal();
-      if (!modal) return;
+      const prev = pedido.get(clave) || { nombre, precio, cant: 0 };
+      prev.cant += 1;
+      pedido.set(clave, prev);
+      renderBadge();
+      btnPedido.textContent = `Ingresar al pedido (${prev.cant} · ${fmt(precio)})`;
+      return;
+    }
 
-      const estilos = getComputedStyle(modal);
-      const visible =
-        modal.offsetParent !== null &&
-        estilos.display !== "none" &&
-        estilos.visibility !== "hidden";
-      if (!visible) return;
-
-      const tituloEl = modal.querySelector(
-        "h2, h3, h4, .titulo, .visor__titulo, [data-visor-titulo]"
-      );
-      const descEl = modal.querySelector(
-        ".descripcion, .visor__descripcion, [data-visor-desc], p"
-      );
-
-      const nombre = (
-        modal.dataset.nombre ||
-        tituloEl?.textContent ||
-        "Plato seleccionado"
-      ).trim();
-      const clave = nombre.toLowerCase();
-      const precio =
-        parsearPrecio(modal.dataset.precio) ||
-        catalogo.get(clave)?.precio ||
-        parsearPrecio(modal.textContent) ||
-        0;
-
-      const destino = descEl?.parentElement || modal;
-      let btn = modal.querySelector(".btn-ingresar-pedido");
-
-      if (!btn) {
-        btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "btn-ingresar-pedido";
-        destino.appendChild(btn);
-      }
-
-      const actual = pedido.get(clave);
-      const textoDeseado = actual
-        ? `Ingresar al pedido (${actual.cant} · ${fmt(precio)})`
-        : `Ingresar al pedido${precio > 0 ? ` · ${fmt(precio)}` : ""}`;
-
-      if (btn.textContent !== textoDeseado) {
-        btn.textContent = textoDeseado;
-      }
-
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        const prev = pedido.get(clave) || { nombre, precio, cant: 0 };
-        prev.cant += 1;
-        pedido.set(clave, prev);
-        renderBadge();
-        sincronizarBotonModal();
-      };
-    });
-
-    sincronizando = false;
-  };
-
-  btnLimpiar.addEventListener("click", () => {
-    pedido.clear();
-    renderBadge();
-    sincronizarBotonModal();
+    if (e.target.closest("[data-ruleta-item]")) {
+      setTimeout(inyectarBotonEnModal, 60);
+    }
   });
-
-  observer = new MutationObserver((mutations) => {
-    const esSoloNuestro = mutations.every((m) => {
-      const target = m.target;
-      return (
-        target === badge ||
-        badge.contains(target) ||
-        (target instanceof Element && target.classList?.contains("btn-ingresar-pedido"))
-      );
-    });
-    if (esSoloNuestro) return;
-
-    clearTimeout(timer);
-    timer = setTimeout(sincronizarBotonModal, 80);
-  });
-
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["class", "style", "open", "aria-hidden"],
-  });
-
-  renderBadge();
 })();
-</script>
+</script>          
 </body>
 </html>
