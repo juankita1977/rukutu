@@ -16,8 +16,37 @@ const totalEl = document.getElementById("total-estimado");
 const msgEl = document.getElementById("mensaje-estado");
 const btnEnviar = document.getElementById("btn-enviar");
 
+const FALLBACK_FOTOS = {
+  "tigrillo-cafe": "../assets/menu/tigrillo-cafe.jpg",
+  "bolon-verde-huevo": "../assets/menu/bolon-verde-huevo.jpg",
+  "sopa-atun": "../assets/menu/sopa-atun.jpg",
+  "ceviche-mixto": "../assets/menu/ceviche-mixto.jpg",
+  "conchas-asadas": "../assets/menu/conchas-asadas.jpeg",
+  "camarones-parrilla": "../assets/menu/camarones-parrilla.jpg",
+  "corvina-frita": "../assets/menu/pescado-frito.jpg",
+  "arroz-marinero": "../assets/menu/arroz-marinero.jpg",
+  "encocado-camaron": "../assets/menu/encocado-camaron.jpg",
+  "cazuela-mariscos": "../assets/menu/cazuela-mariscos.jpg",
+  "coctel-tropical": "../assets/menu/coctel-tropical.jpg"
+};
+
+const SVG_PLACEHOLDER =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#292524"/>
+      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#d6d3d1" font-family="system-ui,sans-serif" font-size="18">Rukutú · Brasa</text>
+    </svg>`
+  );
+
 const carrito = new Map(); // plato_id -> { plato, cantidad, nota }
 const fmt = (n) => `$${(Number(n) || 0).toFixed(2)}`;
+
+function resolverFoto(plato) {
+  if (plato.imagen_url && plato.imagen_url.trim()) return plato.imagen_url.trim();
+  if (plato.slug && FALLBACK_FOTOS[plato.slug]) return FALLBACK_FOTOS[plato.slug];
+  return SVG_PLACEHOLDER;
+}
 
 function mostrarMensaje(texto, esError = false) {
   msgEl.textContent = texto;
@@ -53,7 +82,7 @@ function cambiarCantidad(plato, delta) {
 async function init() {
   const { data: platos, error } = await supabase
     .from("platos")
-    .select("id, nombre, descripcion, precio, categoria")
+    .select("id, slug, nombre, descripcion, precio, categoria, imagen_url")
     .eq("disponible", true)
     .order("orden", { ascending: true });
 
@@ -69,21 +98,39 @@ async function init() {
 
   listaEl.innerHTML = "";
   platos.forEach((plato) => {
-    const card = document.createElement("div");
+    const fotoSrc = resolverFoto(plato);
+    const card = document.createElement("article");
     card.className = "card";
     card.innerHTML = `
-      <div style="flex:1;">
-        <h3>${plato.nombre}</h3>
-        <p>${plato.descripcion || ""}</p>
-        <div class="precio">${fmt(plato.precio)}</div>
-        <input class="nota-input" type="text" placeholder="Nota del plato (ej. sin ají)" data-nota="${plato.id}" />
+      <div class="thumb-wrap">
+        <img src="${fotoSrc}" alt="${plato.nombre}" loading="lazy" />
       </div>
-      <div class="controls">
-        <button class="btn-qty" type="button" data-menos="${plato.id}">-</button>
-        <strong data-qty="${plato.id}">0</strong>
-        <button class="btn-qty" type="button" data-mas="${plato.id}">+</button>
+      <div class="card-body" style="flex:1;">
+        <div class="card-top">
+          <div>
+            <div class="cat">${plato.categoria || "Carta"}</div>
+            <h3>${plato.nombre}</h3>
+          </div>
+          <div class="precio">${fmt(plato.precio)}</div>
+        </div>
+        <p class="desc">${plato.descripcion || ""}</p>
+        <input class="nota-input" type="text" placeholder="Nota del plato (ej. sin ají)" data-nota="${plato.id}" />
+        <div class="card-foot">
+          <small style="color:#78716c;">Disponible en mesa</small>
+          <div class="controls">
+            <button class="btn-qty" type="button" data-menos="${plato.id}">-</button>
+            <strong data-qty="${plato.id}">0</strong>
+            <button class="btn-qty" type="button" data-mas="${plato.id}">+</button>
+          </div>
+        </div>
       </div>
     `;
+
+    const img = card.querySelector("img");
+    img.addEventListener("error", () => {
+      if (img.src !== SVG_PLACEHOLDER) img.src = SVG_PLACEHOLDER;
+    });
+
     card.querySelector(`[data-menos="${plato.id}"]`).addEventListener("click", () => cambiarCantidad(plato, -1));
     card.querySelector(`[data-mas="${plato.id}"]`).addEventListener("click", () => cambiarCantidad(plato, 1));
     card.querySelector(`[data-nota="${plato.id}"]`).addEventListener("input", (e) => {
