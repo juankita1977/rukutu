@@ -535,14 +535,102 @@ section[id] {
 .cabecera [data-wa].boton {
   color: #ffffff;
 }
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+/* Escritorio: ocultar botón y panel hamburguesa */
+@media (min-width: 769px) {
+  .menu-hamburguesa-btn,
+  .menu-hamburguesa-panel {
+    display: none !important;
+  }
+}
+
+/* Móvil */
 @media (max-width: 768px) {
-  .cabecera > a:not(.marca):not(.reserva-fuera-menu),
-  .cabecera > button:not(.menu-hamburguesa-btn):not(.reserva-fuera-menu),
-  .cabecera a[href="#menu"],
+  .cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+
+  /* Oculta enlaces de la barra superior, pero NO oculta Rukutú, Reserva, botón ni el panel */
+  .cabecera > nav:not(.menu-hamburguesa-panel),
+  .cabecera > .navegacion,
   .cabecera .enlace-solo-escritorio {
     display: none !important;
-    visibility: hidden !important;
-    width: 0 !important;
-    overflow: hidden !important;
+  }
+
+  /* Mantiene Rukutú y Reservar mesa visibles afuera */
+  .cabecera .marca-fija,
+  .cabecera .marca,
+  .cabecera .reserva-fuera-menu {
+    display: inline-flex !important;
+    visibility: visible !important;
+    width: auto !important;
+    overflow: visible !important;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .cabecera .reserva-fuera-menu {
+    margin-left: auto;
+  }
+
+  .menu-hamburguesa-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: 1px solid rgba(36, 28, 23, 0.25);
+    border-radius: 6px;
+    background: rgba(242, 236, 226, 0.96);
+    color: #111111;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .menu-hamburguesa-panel {
+    display: none !important;
+  }
+
+  .cabecera.menu-abierto .menu-hamburguesa-panel {
+    display: flex !important;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px 16px 14px;
+    background: rgba(242, 236, 226, 0.99);
+    border-bottom: 1px solid rgba(36, 28, 23, 0.16);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.16);
+    z-index: 60;
+  }
+
+  /* Asegura que MENÚ, RESEÑAS y UBÍCANOS siempre se vean dentro del panel */
+  .menu-hamburguesa-panel a {
+    display: block !important;
+    visibility: visible !important;
+    width: auto !important;
+    padding: 13px 4px;
+    color: #111111;
+    text-decoration: none;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid rgba(36, 28, 23, 0.1);
+  }
+
+  .menu-hamburguesa-panel a:last-child {
+    border-bottom: none;
   }
 }
