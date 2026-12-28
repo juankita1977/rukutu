@@ -599,5 +599,151 @@
   });
 })();
 </script>
+<script>
+(() => {
+  const seccionMenu =
+    document.querySelector("#menu") ||
+    document.querySelector("[data-ruleta-item]")?.closest("section");
+  const tarjetas = [...document.querySelectorAll("[data-ruleta-item]")];
+  if (!seccionMenu || !tarjetas.length) return;
+
+  // Evita duplicar si el script se evalúa más de una vez
+  document.querySelector("#simulador-pedido")?.remove();
+
+  // Extrae nombre y precio de cada plato de la ruleta
+  const extraerPrecio = (texto) => {
+    const match = (texto || "").match(/\$\s*(\d+(?:[.,]\d{1,2})?)/);
+    return match ? parseFloat(match[1].replace(",", ".")) : 0;
+  };
+
+  const platos = [];
+  const vistos = new Set();
+
+  tarjetas.forEach((el, idx) => {
+    const tituloEl = el.querySelector("h2, h3, h4, .titulo, [data-titulo]");
+    const nombre = (
+      el.dataset.nombre ||
+      tituloEl?.textContent ||
+      el.getAttribute("aria-label") ||
+      `Plato ${idx + 1}`
+    ).trim();
+
+    if (vistos.has(nombre)) return;
+    vistos.add(nombre);
+
+    const precio =
+      parseFloat(el.dataset.precio) || extraerPrecio(el.textContent) || 0;
+
+    platos.push({ id: `plato-${idx}`, nombre, precio });
+  });
+
+  // Crea el contenedor del simulador
+  const simulador = document.createElement("div");
+  simulador.id = "simulador-pedido";
+  simulador.className = "simulador";
+  simulador.innerHTML = `
+    <div class="simulador__cabecera">
+      <h3>Simula tu pedido</h3>
+      <p>Elige los platos y cantidades para calcular el total estimado.</p>
+    </div>
+    <div class="simulador__lista"></div>
+    <div class="simulador__resumen">
+      <div>
+        <span class="simulador__etiqueta">Total estimado (<span data-sim-cantidad>0</span> ítems)</span>
+        <strong class="simulador__total" data-sim-total>$0.00</strong>
+      </div>
+      <div class="simulador__acciones">
+        <button type="button" class="simulador__btn-limpiar" data-sim-limpiar>Limpiar</button>
+        <a class="boton simulador__btn-wa" data-sim-wa target="_blank" rel="noopener">Pedir por WhatsApp</a>
+      </div>
+    </div>
+  `;
+
+  const lista = simulador.querySelector(".simulador__lista");
+  const totalEl = simulador.querySelector("[data-sim-total]");
+  const cantidadEl = simulador.querySelector("[data-sim-cantidad]");
+  const btnLimpiar = simulador.querySelector("[data-sim-limpiar]");
+  const btnWa = simulador.querySelector("[data-sim-wa]");
+
+  const cantidades = new Map(platos.map((p) => [p.id, 0]));
+
+  const formatear = (n) => `$${n.toFixed(2)}`;
+
+  const actualizarResumen = () => {
+    let total = 0;
+    let totalItems = 0;
+    const lineas = [];
+
+    platos.forEach((p) => {
+      const cant = cantidades.get(p.id) || 0;
+      if (cant > 0) {
+        const sub = cant * p.precio;
+        total += sub;
+        totalItems += cant;
+        lineas.push(`• ${cant}x ${p.nombre} (${formatear(sub)})`);
+      }
+    });
+
+    totalEl.textContent = formatear(total);
+    cantidadEl.textContent = String(totalItems);
+
+    const telefono = (
+      window.RUKUTU?.whatsapp ||
+      window.RUKUTU?.telefono ||
+      ""
+    ).replace(/\D/g, "");
+
+    const mensaje = totalItems
+      ? `Hola, me gustaría hacer este pedido:\n${lineas.join("\n")}\n\nTotal estimado: ${formatear(total)}`
+      : "Hola, quiero consultar el menú para hacer un pedido.";
+
+    const urlBase = telefono ? `https://wa.me/${telefono}` : "https://wa.me/";
+    btnWa.href = `${urlBase}?text=${encodeURIComponent(mensaje)}`;
+    btnWa.classList.toggle("deshabilitado", totalItems === 0);
+  };
+
+  platos.forEach((p) => {
+    const fila = document.createElement("div");
+    fila.className = "simulador__fila";
+    fila.innerHTML = `
+      <div class="simulador__info">
+        <span class="simulador__nombre">${p.nombre}</span>
+        <span class="simulador__precio">${p.precio > 0 ? formatear(p.precio) : "Consultar precio"}</span>
+      </div>
+      <div class="simulador__controles">
+        <button type="button" class="simulador__ctrl" data-accion="restar" aria-label="Quitar ${p.nombre}">−</button>
+        <span class="simulador__cant" data-cant>0</span>
+        <button type="button" class="simulador__ctrl" data-accion="sumar" aria-label="Agregar ${p.nombre}">+</button>
+      </div>
+    `;
+
+    const cantSpan = fila.querySelector("[data-cant]");
+
+    fila.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-accion]");
+      if (!btn) return;
+      const actual = cantidades.get(p.id) || 0;
+      const nuevo =
+        btn.dataset.accion === "sumar" ? actual + 1 : Math.max(0, actual - 1);
+      cantidades.set(p.id, nuevo);
+      cantSpan.textContent = String(nuevo);
+      fila.classList.toggle("activa", nuevo > 0);
+      actualizarResumen();
+    });
+
+    lista.appendChild(fila);
+  });
+
+  btnLimpiar.addEventListener("click", () => {
+    cantidades.forEach((_, key) => cantidades.set(key, 0));
+    lista.querySelectorAll("[data-cant]").forEach((s) => (s.textContent = "0"));
+    lista.querySelectorAll(".simulador__fila").forEach((f) => f.classList.remove("activa"));
+    actualizarResumen();
+  });
+
+  seccionMenu.appendChild(simulador);
+  actualizarResumen();
+})();
+</script>          
 </body>
 </html>
