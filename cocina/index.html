@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cocina — Comandas en vivo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #111315; color: #f4f4f5; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px; }
+    .login-box { max-width: 380px; margin: 60px auto; background: #1b1e23; padding: 24px; border-radius: 14px; display: grid; gap: 12px; }
+    input { padding: 10px 12px; border-radius: 8px; border: 1px solid #3f3f46; background: #111315; color: #fff; }
+    button { cursor: pointer; border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 600; }
+    .btn-primary { background: #e85d1a; color: #fff; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .ticket { background: #1b1e23; border-left: 5px solid #e85d1a; border-radius: 12px; padding: 14px; }
+    .ticket[data-estado="preparando"] { border-left-color: #eab308; }
+    .ticket[data-estado="listo"] { border-left-color: #22c55e; }
+    .ticket ul { padding-left: 18px; margin: 10px 0; }
+    .acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-estado { background: #27272a; color: #fff; }
+  </style>
+</head>
+<body>
+  <form id="login-form" class="login-box">
+    <h2 style="margin:0;">Acceso cocina</h2>
+    <input id="email" type="email" placeholder="Correo de cocina" required />
+    <input id="password" type="password" placeholder="Contraseña" required />
+    <button class="btn-primary" type="submit">Entrar</button>
+    <small id="login-error" style="color:#f87171;"></small>
+  </form>
+
+  <div id="kds-app" class="wrap" style="display:none;">
+    <div class="topbar">
+      <h1 style="margin:0;font-size:1.35rem;">Comandas en tiempo real</h1>
+      <button id="btn-logout" class="btn-estado" type="button">Cerrar sesión</button>
+    </div>
+    <div id="grid-comandas" class="grid"></div>
+  </div>
+
+  <script src="../config.js"></script>
+  <script type="module" src="./cocina.js"></script>
+</body>
+</html>
