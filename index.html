@@ -498,11 +498,10 @@
   });
 })();
 </script>
-          <script>
+<script>
 (() => {
   const cabecera = document.querySelector(".cabecera");
-  const nav = cabecera?.querySelector("nav, .navegacion");
-  if (!cabecera || !nav) return;
+  if (!cabecera) return;
 
   const btn = document.createElement("button");
   btn.type = "button";
@@ -511,10 +510,54 @@
   btn.setAttribute("aria-expanded", "false");
   btn.textContent = "☰";
 
+  const panel = document.createElement("div");
+  panel.className = "menu-hamburguesa-panel";
+  panel.hidden = true;
+
+  // Guarda referencia de los elementos originales (enlaces, nav y botones, excepto marca)
+  const marca = cabecera.querySelector(".marca, .marca-texto")?.closest("a") || cabecera.firstElementChild;
+  const elementosOriginales = [...cabecera.children].filter(
+    (el) => el !== marca && el !== btn && el !== panel
+  );
+
+  // Marcadores para devolverlos intactos al pasar a escritorio
+  const marcadores = elementosOriginales.map((el) => {
+    const marker = document.createComment("slot-cabecera");
+    el.before(marker);
+    return { el, marker };
+  });
+
   cabecera.appendChild(btn);
+  cabecera.appendChild(panel);
+
+  const sincronizarLayout = () => {
+    const esMovil = window.innerWidth <= 768;
+
+    if (esMovil) {
+      marcadores.forEach(({ el }) => {
+        if (el.tagName === "NAV" || el.classList.contains("navegacion")) {
+          [...el.children].forEach((hijo) => panel.appendChild(hijo));
+        } else {
+          panel.appendChild(el);
+        }
+      });
+    } else {
+      cerrarMenu();
+      marcadores.forEach(({ el, marker }) => {
+        if (el.tagName === "NAV" || el.classList.contains("navegacion")) {
+          // Si se vació el nav, lo reintegra en su marcador
+          marker.after(el);
+        } else {
+          marker.after(el);
+        }
+      });
+      panel.hidden = true;
+    }
+  };
 
   const cerrarMenu = () => {
     cabecera.classList.remove("menu-abierto");
+    panel.hidden = true;
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-label", "Abrir menú");
     btn.textContent = "☰";
@@ -522,24 +565,25 @@
 
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
+    sincronizarLayout();
     const abierto = cabecera.classList.toggle("menu-abierto");
+    panel.hidden = !abierto;
     btn.setAttribute("aria-expanded", String(abierto));
     btn.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
     btn.textContent = abierto ? "✕" : "☰";
   });
 
-  nav.querySelectorAll("a, button").forEach((item) => {
-    item.addEventListener("click", cerrarMenu);
+  panel.addEventListener("click", (e) => {
+    if (e.target.closest("a, button")) cerrarMenu();
   });
 
   document.addEventListener("click", (e) => {
     if (!cabecera.contains(e.target)) cerrarMenu();
   });
 
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 768) cerrarMenu();
-  });
+  window.addEventListener("resize", sincronizarLayout);
+  sincronizarLayout();
 })();
-</script>
+</script>          
 </body>
 </html>
