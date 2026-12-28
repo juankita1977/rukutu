@@ -498,25 +498,48 @@
   });
 })();
 </script>
-<script>
+          <script>
 (() => {
   const cabecera = document.querySelector(".cabecera");
   if (!cabecera) return;
 
-  const btnReserva = cabecera.querySelector("[data-wa], .boton--nav, .boton");
-  const enlacesNav = [...cabecera.querySelectorAll("a, button")].filter((el) => {
-    if (el === btnReserva) return false;
-    if (el.classList.contains("marca") || el.querySelector(".marca-texto")) return false;
-    if (el.classList.contains("menu-hamburguesa-btn")) return false;
-    return true;
-  });
+  // Evita duplicar si el script se evalúa más de una vez
+  cabecera.querySelector(".menu-hamburguesa-btn")?.remove();
+  cabecera.querySelector(".menu-hamburguesa-panel")?.remove();
 
-  if (!enlacesNav.length) return;
-
-  // Marca el botón de reserva para mantenerlo siempre fuera del menú en móvil
+  const marca = cabecera.querySelector(".marca") || cabecera.firstElementChild;
+  const btnReserva =
+    cabecera.querySelector("[data-wa].boton, .boton--nav, .boton") || null;
   btnReserva?.classList.add("reserva-fuera-menu");
 
-  // Botón hamburguesa
+  const permitidos = new Set(["menú", "menu", "reseñas", "resenas", "ubícanos", "ubicanos"]);
+  const vistos = new Set();
+  const items = [];
+
+  cabecera.querySelectorAll("a, button").forEach((el) => {
+    if (el === marca || el.contains(marca)) return;
+    if (el === btnReserva || el.contains(btnReserva)) return;
+    if (el.closest(".menu-hamburguesa-panel")) return;
+
+    const texto = (el.textContent || "").trim();
+    const clave = texto.toLowerCase();
+    if (!permitidos.has(clave)) return;
+
+    const href = el.getAttribute("href") || "#";
+    const idUnico = `${clave}|${href}`;
+    if (vistos.has(idUnico)) return;
+    vistos.add(idUnico);
+
+    el.classList.add("enlace-solo-escritorio");
+    items.push({
+      texto: texto.toUpperCase(),
+      href,
+      esWa: el.hasAttribute("data-wa"),
+    });
+  });
+
+  if (!items.length) return;
+
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "menu-hamburguesa-btn";
@@ -524,22 +547,9 @@
   btn.setAttribute("aria-expanded", "false");
   btn.textContent = "☰";
 
-  // Panel desplegable hacia abajo (solo enlaces de navegación)
   const panel = document.createElement("nav");
   panel.className = "menu-hamburguesa-panel";
   panel.setAttribute("aria-label", "Menú móvil");
-
-  enlacesNav.forEach((enlace) => {
-    const item = document.createElement("a");
-    item.href = enlace.getAttribute("href") || "#";
-    item.textContent = enlace.textContent.trim();
-    if (enlace.dataset.wa !== undefined) item.dataset.wa = "";
-    item.addEventListener("click", () => cerrarMenu());
-    panel.appendChild(item);
-  });
-
-  cabecera.appendChild(btn);
-  cabecera.appendChild(panel);
 
   const cerrarMenu = () => {
     cabecera.classList.remove("menu-abierto");
@@ -547,6 +557,18 @@
     btn.setAttribute("aria-label", "Abrir menú");
     btn.textContent = "☰";
   };
+
+  items.forEach(({ texto, href, esWa }) => {
+    const a = document.createElement("a");
+    a.href = href;
+    a.textContent = texto;
+    if (esWa) a.setAttribute("data-wa", "");
+    a.addEventListener("click", cerrarMenu);
+    panel.appendChild(a);
+  });
+
+  cabecera.appendChild(btn);
+  cabecera.appendChild(panel);
 
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -564,6 +586,6 @@
     if (window.innerWidth > 768) cerrarMenu();
   });
 })();
-</script>          
+</script>
 </body>
 </html>
