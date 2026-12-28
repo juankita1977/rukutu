@@ -535,3 +535,14 @@ section[id] {
 .cabecera [data-wa].boton {
   color: #ffffff;
 }
+@media (max-width: 768px) {
+  .cabecera > a:not(.marca):not(.reserva-fuera-menu),
+  .cabecera > button:not(.menu-hamburguesa-btn):not(.reserva-fuera-menu),
+  .cabecera a[href="#menu"],
+  .cabecera .enlace-solo-escritorio {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    overflow: hidden !important;
+  }
+}
