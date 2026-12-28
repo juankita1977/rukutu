@@ -498,45 +498,55 @@
   });
 })();
 </script>
-          <script>
+         <script>
 (() => {
   const cabecera = document.querySelector(".cabecera");
   if (!cabecera) return;
 
-  // Evita duplicar si el script se evalúa más de una vez
-  cabecera.querySelector(".menu-hamburguesa-btn")?.remove();
-  cabecera.querySelector(".menu-hamburguesa-panel")?.remove();
+  cabecera.querySelectorAll(".menu-hamburguesa-btn, .menu-hamburguesa-panel").forEach((n) => n.remove());
 
   const marca = cabecera.querySelector(".marca") || cabecera.firstElementChild;
   const btnReserva =
     cabecera.querySelector("[data-wa].boton, .boton--nav, .boton") || null;
   btnReserva?.classList.add("reserva-fuera-menu");
 
-  const permitidos = new Set(["menú", "menu", "reseñas", "resenas", "ubícanos", "ubicanos"]);
-  const vistos = new Set();
-  const items = [];
+  const normalizar = (str) =>
+    (str || "")
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+  const ordenDeseado = [
+    { clave: "menu", etiqueta: "MENÚ" },
+    { clave: "resenas", etiqueta: "RESEÑAS" },
+    { clave: "ubicanos", etiqueta: "UBÍCANOS" },
+  ];
+
+  const encontrados = new Map();
 
   cabecera.querySelectorAll("a, button").forEach((el) => {
     if (el === marca || el.contains(marca)) return;
     if (el === btnReserva || el.contains(btnReserva)) return;
     if (el.closest(".menu-hamburguesa-panel")) return;
 
-    const texto = (el.textContent || "").trim();
-    const clave = texto.toLowerCase();
-    if (!permitidos.has(clave)) return;
-
-    const href = el.getAttribute("href") || "#";
-    const idUnico = `${clave}|${href}`;
-    if (vistos.has(idUnico)) return;
-    vistos.add(idUnico);
+    const clave = normalizar(el.textContent);
+    const match = ordenDeseado.find((o) => o.clave === clave);
+    if (!match) return;
 
     el.classList.add("enlace-solo-escritorio");
-    items.push({
-      texto: texto.toUpperCase(),
-      href,
-      esWa: el.hasAttribute("data-wa"),
-    });
+    if (!encontrados.has(match.clave)) {
+      encontrados.set(match.clave, {
+        etiqueta: match.etiqueta,
+        href: el.getAttribute("href") || `#${match.clave}`,
+        esWa: el.hasAttribute("data-wa"),
+      });
+    }
   });
+
+  const items = ordenDeseado
+    .map((o) => encontrados.get(o.clave))
+    .filter(Boolean);
 
   if (!items.length) return;
 
@@ -558,10 +568,10 @@
     btn.textContent = "☰";
   };
 
-  items.forEach(({ texto, href, esWa }) => {
+  items.forEach(({ etiqueta, href, esWa }) => {
     const a = document.createElement("a");
     a.href = href;
-    a.textContent = texto;
+    a.textContent = etiqueta;
     if (esWa) a.setAttribute("data-wa", "");
     a.addEventListener("click", cerrarMenu);
     panel.appendChild(a);
