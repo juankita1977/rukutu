@@ -599,7 +599,7 @@
   });
 })();
 </script>
-<script>
+          <script>
 (() => {
   const seccionMenu =
     document.querySelector("#menu") ||
@@ -619,7 +619,6 @@
     return Number.isFinite(n) ? n : 0;
   };
 
-  // Mapa de precios por nombre/id desde las tarjetas de la ruleta
   const catalogo = new Map();
   document.querySelectorAll("[data-ruleta-item]").forEach((el, i) => {
     const titulo = (
@@ -635,10 +634,8 @@
     catalogo.set(titulo.toLowerCase(), { nombre: titulo, precio });
   });
 
-  // Estado del pedido: clave -> { nombre, precio, cant }
   const pedido = new Map();
 
-  // Recuadro naranja exterior con el total estimado
   const badge = document.createElement("div");
   badge.id = "badge-pedido-naranja";
   badge.className = "pedido-naranja";
@@ -654,7 +651,6 @@
   const totalEl = badge.querySelector("[data-pedido-total]");
   const cantEl = badge.querySelector("[data-pedido-cant]");
   const btnLimpiar = badge.querySelector("[data-pedido-limpiar]");
-
   const fmt = (n) => `$${(Number(n) || 0).toFixed(2)}`;
 
   const renderBadge = () => {
@@ -666,7 +662,97 @@
     });
     totalEl.textContent = fmt(total);
     cantEl.textContent = String(cant);
-    badge.classList.toggle("pedido-naranja--vacio", cant === 0);
+  };
+
+  const buscarModal = () =>
+    document.querySelector(
+      "#visor-zoom, .visor-zoom, .modal-plato, [data-visor], [role='dialog']"
+    );
+
+  let observer;
+  let sincronizando = false;
+  let timer = null;
+
+  const pausarObserver = (fn) => {
+    if (observer) observer.disconnect();
+    try {
+      fn();
+    } finally {
+      if (observer) {
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["class", "style", "open", "aria-hidden"],
+        });
+      }
+    }
+  };
+
+  const sincronizarBotonModal = () => {
+    if (sincronizando) return;
+    sincronizando = true;
+
+    pausarObserver(() => {
+      const modal = buscarModal();
+      if (!modal) return;
+
+      const estilos = getComputedStyle(modal);
+      const visible =
+        modal.offsetParent !== null &&
+        estilos.display !== "none" &&
+        estilos.visibility !== "hidden";
+      if (!visible) return;
+
+      const tituloEl = modal.querySelector(
+        "h2, h3, h4, .titulo, .visor__titulo, [data-visor-titulo]"
+      );
+      const descEl = modal.querySelector(
+        ".descripcion, .visor__descripcion, [data-visor-desc], p"
+      );
+
+      const nombre = (
+        modal.dataset.nombre ||
+        tituloEl?.textContent ||
+        "Plato seleccionado"
+      ).trim();
+      const clave = nombre.toLowerCase();
+      const precio =
+        parsearPrecio(modal.dataset.precio) ||
+        catalogo.get(clave)?.precio ||
+        parsearPrecio(modal.textContent) ||
+        0;
+
+      const destino = descEl?.parentElement || modal;
+      let btn = modal.querySelector(".btn-ingresar-pedido");
+
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-ingresar-pedido";
+        destino.appendChild(btn);
+      }
+
+      const actual = pedido.get(clave);
+      const textoDeseado = actual
+        ? `Ingresar al pedido (${actual.cant} · ${fmt(precio)})`
+        : `Ingresar al pedido${precio > 0 ? ` · ${fmt(precio)}` : ""}`;
+
+      if (btn.textContent !== textoDeseado) {
+        btn.textContent = textoDeseado;
+      }
+
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const prev = pedido.get(clave) || { nombre, precio, cant: 0 };
+        prev.cant += 1;
+        pedido.set(clave, prev);
+        renderBadge();
+        sincronizarBotonModal();
+      };
+    });
+
+    sincronizando = false;
   };
 
   btnLimpiar.addEventListener("click", () => {
@@ -675,80 +761,21 @@
     sincronizarBotonModal();
   });
 
-  // Localiza el contenedor de descripción dentro del visor/modal abierto
-  const buscarModal = () =>
-    document.querySelector(
-      "#visor-zoom, .visor-zoom, .modal-plato, [data-visor], [role='dialog']"
-    );
+  observer = new MutationObserver((mutations) => {
+    const esSoloNuestro = mutations.every((m) => {
+      const target = m.target;
+      return (
+        target === badge ||
+        badge.contains(target) ||
+        (target instanceof Element && target.classList?.contains("btn-ingresar-pedido"))
+      );
+    });
+    if (esSoloNuestro) return;
 
-  const leerPlatoModal = (modal) => {
-    if (!modal) return null;
-    const tituloEl = modal.querySelector(
-      "h2, h3, h4, .titulo, .visor__titulo, [data-visor-titulo]"
-    );
-    const descEl = modal.querySelector(
-      ".descripcion, .visor__descripcion, [data-visor-desc], p"
-    );
-    const nombre = (
-      modal.dataset.nombre ||
-      tituloEl?.textContent ||
-      "Plato seleccionado"
-    ).trim();
+    clearTimeout(timer);
+    timer = setTimeout(sincronizarBotonModal, 80);
+  });
 
-    const clave = nombre.toLowerCase();
-    const enCatalogo = catalogo.get(clave);
-    const precio =
-      parsearPrecio(modal.dataset.precio) ||
-      enCatalogo?.precio ||
-      parsearPrecio(modal.textContent) ||
-      0;
-
-    return { clave, nombre, precio, descEl };
-  };
-
-  const sincronizarBotonModal = () => {
-    const modal = buscarModal();
-    if (!modal) return;
-
-    const visible =
-      modal.offsetParent !== null ||
-      getComputedStyle(modal).display !== "none";
-    if (!visible) return;
-
-    const info = leerPlatoModal(modal);
-    if (!info) return;
-
-    const destino = info.descEl?.parentElement || modal;
-    let btn = modal.querySelector(".btn-ingresar-pedido");
-
-    if (!btn) {
-      btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn-ingresar-pedido";
-      destino.appendChild(btn);
-    }
-
-    const actual = pedido.get(info.clave);
-    btn.textContent = actual
-      ? `Ingresar al pedido (${actual.cant} en pedido · ${fmt(info.precio)})`
-      : `Ingresar al pedido${info.precio > 0 ? ` · ${fmt(info.precio)}` : ""}`;
-
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      const prev = pedido.get(info.clave) || {
-        nombre: info.nombre,
-        precio: info.precio,
-        cant: 0,
-      };
-      prev.cant += 1;
-      pedido.set(info.clave, prev);
-      renderBadge();
-      sincronizarBotonModal();
-    };
-  };
-
-  // Observa apertura o cambio de plato en el visor
-  const observer = new MutationObserver(() => sincronizarBotonModal());
   observer.observe(document.body, {
     childList: true,
     subtree: true,
@@ -756,12 +783,8 @@
     attributeFilter: ["class", "style", "open", "aria-hidden"],
   });
 
-  document.addEventListener("click", () => {
-    requestAnimationFrame(() => setTimeout(sincronizarBotonModal, 40));
-  });
-
   renderBadge();
 })();
-</script>          
+</script>
 </body>
 </html>
