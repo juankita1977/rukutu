@@ -698,3 +698,17 @@ section[id] {
 .btn-ingresar-pedido:hover {
   background: #cf4e12;
 }
+.pedido-naranja {
+  position: static;
+  margin: 24px auto 0;
+  max-width: 540px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #e85d1a;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 10px 24px rgba(232, 93, 26, 0.28);
+}
