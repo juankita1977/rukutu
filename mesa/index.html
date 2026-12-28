@@ -31,6 +31,12 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .mesa-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
     .pill {
       background: var(--accent);
@@ -39,6 +45,16 @@
       border-radius: 999px;
       font-weight: 700;
       white-space: nowrap;
+    }
+    .mesa-select {
+      background: var(--surface);
+      color: #f6f1e7;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
     }
     .filtros {
       display: flex;
@@ -85,6 +101,10 @@
       max-width: none !important;
       object-fit: cover;
       display: block;
+      transition: transform .28s ease;
+    }
+    .card:hover .thumb-wrap img {
+      transform: scale(1.08);
     }
     .card-body {
       padding: 12px 15px;
@@ -213,7 +233,12 @@
         <h1 id="titulo-marca" style="margin:0;font-size:1.4rem;">Carta en mesa</h1>
         <small id="subtitulo-mesa" style="color:#d6d3d1;">Cargando mesa...</small>
       </div>
-      <span class="pill" id="badge-mesa">Mesa ?</span>
+      <div class="mesa-picker">
+        <label for="selector-mesa" class="pill" id="badge-mesa">Mesa ?</label>
+        <select id="selector-mesa" class="mesa-select" aria-label="Seleccionar mesa">
+          <option value="1">Mesa 1</option>
+        </select>
+      </div>
     </header>
 
     <div id="filtros-categoria" class="filtros"></div>
@@ -234,7 +259,7 @@
       <div style="font-size:.82rem;opacity:.82;">Total estimado (<span id="cant-items">0</span>)</div>
       <strong id="total-estimado" style="font-size:1.22rem;">$0.00</strong>
     </div>
-    <button id="btn-enviar" class="btn-enviar" type="button">Enviar comanda</button>
+    <button id="btn-enviar" class="btn-enviar" type="button">Enviar pedido</button>
   </div>
 
   <script src="../config.js"></script>
