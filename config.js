@@ -4,3 +4,11 @@ window.RUKUTU = {
   correo: "juancarloslara77@gmail.com",
   apertura: "assets/apertura-costillas.mp4"
 };
+
+window.APP_CONFIG = {
+  marca: "Rukutú",
+  supabase: {
+    url: "https://prtpufbkipwrgeofyvka.supabase.co",
+    anonKey: "sb_publishable_YbdoNYXUfWmhG_rSLpqh6g_BE5TAfCN"
+  }
+};
