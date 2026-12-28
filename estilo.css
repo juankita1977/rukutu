@@ -634,3 +634,67 @@ section[id] {
     border-bottom: none;
   }
 }
+/* Recuadro naranja exterior con total estimado */
+.pedido-naranja {
+  position: sticky;
+  top: 76px;
+  z-index: 30;
+  margin: 0 auto 20px;
+  max-width: 540px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #e85d1a;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 10px 24px rgba(232, 93, 26, 0.28);
+}
+
+.pedido-naranja__texto {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pedido-naranja__label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pedido-naranja__total {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.pedido-naranja__limpiar {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 6px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Botón dentro de la descripción del plato al abrirlo */
+.btn-ingresar-pedido {
+  margin-top: 12px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #e85d1a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-ingresar-pedido:hover {
+  background: #cf4e12;
+}
