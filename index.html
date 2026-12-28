@@ -498,14 +498,16 @@
   });
 })();
 </script>
-         <script>
+          <script>
 (() => {
   const cabecera = document.querySelector(".cabecera");
   if (!cabecera) return;
 
   cabecera.querySelectorAll(".menu-hamburguesa-btn, .menu-hamburguesa-panel").forEach((n) => n.remove());
 
-  const marca = cabecera.querySelector(".marca") || cabecera.firstElementChild;
+  const marca = cabecera.querySelector(".marca, .marca-texto")?.closest("a") || cabecera.firstElementChild;
+  marca?.classList.add("marca-fija");
+
   const btnReserva =
     cabecera.querySelector("[data-wa].boton, .boton--nav, .boton") || null;
   btnReserva?.classList.add("reserva-fuera-menu");
