@@ -93,32 +93,23 @@ const btnPagado = ticket.querySelector(".btn-pagado");
 function iniciarKds() {
   if (loginForm) {
     loginForm.style.setProperty("display", "none", "important");
-    const loginWrap = loginForm.closest(".login-wrap, .auth-wrap, .login-container");
-    if (loginWrap) loginWrap.style.setProperty("display", "none", "important");
   }
-  kdsApp.style.setProperty("display", "none", "important");
-  loginForm.style.setProperty("display", "grid", "important");
+  kdsApp.style.setProperty("display", "block", "important");
   cargarYRenderizar();
-loginForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  errEl.textContent = "";
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) {
-    errEl.textContent = error.message;
-    return;
-  }
-  iniciarKds();
-});
 
+  if (canal) supabase.removeChannel(canal);
+  canal = supabase
+    .channel("kds-live")
+    .on("postgres_changes", { event: "*", schema: "public", table: "pedidos" }, cargarYRenderizar)
+    .on("postgres_changes", { event: "*", schema: "public", table: "pedido_items" }, cargarYRenderizar)
+    .subscribe();
+}
 document.getElementById("btn-logout").addEventListener("click", async () => {
   await supabase.auth.signOut();
   if (canal) supabase.removeChannel(canal);
-  kdsApp.style.display = "none";
-  loginForm.style.display = "grid";
+  kdsApp.style.setProperty("display", "none", "important");
+  loginForm.style.setProperty("display", "grid", "important");
 });
-
 supabase.auth.getSession().then(({ data }) => {
   if (data.session) iniciarKds();
 });
