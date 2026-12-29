@@ -90,7 +90,6 @@ if (btnPagado) {
 }
   
     gridEl.appendChild(ticket);
-  });
 }
 
 function iniciarKds() {
