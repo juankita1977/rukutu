@@ -9,7 +9,6 @@ let numeroMesa = Math.max(1, Number(params.get("mesa")) || 1);
 document.getElementById("titulo-marca").textContent = cfg.marca || "Rukutú";
 
 const selectorMesa = document.getElementById("selector-mesa");
-const badgeMesa = document.getElementById("badge-mesa");
 const subtituloMesa = document.getElementById("subtitulo-mesa");
 const filtrosEl = document.getElementById("filtros-categoria");
 const listaEl = document.getElementById("lista-platos");
@@ -17,6 +16,15 @@ const cantEl = document.getElementById("cant-items");
 const totalEl = document.getElementById("total-estimado");
 const msgEl = document.getElementById("mensaje-estado");
 const btnEnviar = document.getElementById("btn-enviar");
+
+// 1) Referencias DOM del lightbox
+const lightboxEl = document.getElementById("lightbox-plato");
+const lightboxImg = document.getElementById("lightbox-img");
+const lightboxCat = document.getElementById("lightbox-cat");
+const lightboxTitulo = document.getElementById("lightbox-titulo");
+const lightboxPrecio = document.getElementById("lightbox-precio");
+const lightboxDesc = document.getElementById("lightbox-desc");
+const lightboxCerrar = document.getElementById("lightbox-cerrar");
 
 const FALLBACK_FOTOS = {
   "tigrillo-cafe": "../assets/menu/tigrillo-cafe.jpg",
@@ -46,11 +54,15 @@ let categoriaActiva = "Todos";
 const carrito = new Map(); // plato_id -> { plato, cantidad, nota }
 const fmt = (n) => `$${(Number(n) || 0).toFixed(2)}`;
 
+function obtenerEtiquetaMesaActual() {
+  const opcion = selectorMesa.selectedOptions?.[0];
+  return (opcion?.textContent || `Mesa ${numeroMesa}`).trim();
+}
+
 function aplicarMesaUI(mesaNum) {
   numeroMesa = Math.max(1, Number(mesaNum) || 1);
-  badgeMesa.textContent = `Mesa ${numeroMesa}`;
-  subtituloMesa.textContent = `Pedido directo desde Mesa ${numeroMesa}`;
   selectorMesa.value = String(numeroMesa);
+  subtituloMesa.textContent = obtenerEtiquetaMesaActual();
 
   const url = new URL(window.location.href);
   url.searchParams.set("mesa", String(numeroMesa));
@@ -100,6 +112,31 @@ function mostrarMensaje(texto, esError = false) {
   msgEl.className = esError ? "estado error" : "estado";
   msgEl.style.display = "block";
 }
+
+// 2) Funciones y listeners del lightbox
+function abrirLightbox(plato, fotoSrc) {
+  lightboxImg.src = fotoSrc;
+  lightboxImg.alt = plato.nombre;
+  lightboxCat.textContent = plato.categoria || "Carta";
+  lightboxTitulo.textContent = plato.nombre;
+  lightboxPrecio.textContent = fmt(plato.precio);
+  lightboxDesc.textContent = plato.descripcion || "";
+  lightboxEl.classList.add("abierto");
+  lightboxEl.setAttribute("aria-hidden", "false");
+}
+
+function cerrarLightbox() {
+  lightboxEl.classList.remove("abierto");
+  lightboxEl.setAttribute("aria-hidden", "true");
+}
+
+lightboxCerrar.addEventListener("click", cerrarLightbox);
+lightboxEl.addEventListener("click", (e) => {
+  if (e.target === lightboxEl) cerrarLightbox();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && lightboxEl.classList.contains("abierto")) cerrarLightbox();
+});
 
 function renderResumen() {
   let cant = 0;
@@ -193,6 +230,10 @@ function renderPlatos() {
       if (img.src !== SVG_PLACEHOLDER) img.src = SVG_PLACEHOLDER;
     });
 
+    // 3) Clic en la foto para ampliar
+    const thumbWrap = card.querySelector(".thumb-wrap");
+    thumbWrap.addEventListener("click", () => abrirLightbox(plato, img.currentSrc || img.src));
+
     card.querySelector(`[data-menos="${plato.id}"]`).addEventListener("click", () => cambiarCantidad(plato, -1));
     card.querySelector(`[data-mas="${plato.id}"]`).addEventListener("click", () => cambiarCantidad(plato, 1));
     card.querySelector(`[data-nota="${plato.id}"]`).addEventListener("input", (e) => {
@@ -261,7 +302,7 @@ btnEnviar.addEventListener("click", async () => {
   renderResumen();
 
   mostrarMensaje(
-    `Pedido #${folio?.numero_comanda ?? ""} enviado a cocina para Mesa ${numeroMesa}. Total estimado: ${fmt(folio?.total_estimado)}.`
+    `Pedido #${folio?.numero_comanda ?? ""} enviado a cocina para ${obtenerEtiquetaMesaActual()}. Total estimado: ${fmt(folio?.total_estimado)}.`
   );
 });
 
