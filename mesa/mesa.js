@@ -16,6 +16,13 @@ const cantEl = document.getElementById("cant-items");
 const totalEl = document.getElementById("total-estimado");
 const msgEl = document.getElementById("mensaje-estado");
 const btnEnviar = document.getElementById("btn-enviar");
+const confirmacionPedido = document.getElementById("confirmacion-pedido");
+const confirmacionNombre = document.getElementById("confirmacion-nombre");
+const confirmacionNumero = document.getElementById("confirmacion-numero");
+const confirmacionMesa = document.getElementById("confirmacion-mesa");
+const confirmacionItems = document.getElementById("confirmacion-items");
+const confirmacionTotal = document.getElementById("confirmacion-total");
+const confirmacionCerrar = document.getElementById("confirmacion-cerrar");
 
 // 1) Referencias DOM del lightbox
 const lightboxEl = document.getElementById("lightbox-plato");
@@ -143,6 +150,39 @@ lightboxEl.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && lightboxEl.classList.contains("abierto")) cerrarLightbox();
 });
+
+function abrirConfirmacionPedido(pedido) {
+  confirmacionNombre.textContent = pedido.cliente ? `, ${pedido.cliente}` : "";
+  confirmacionNumero.textContent = pedido.numero ? `#${pedido.numero}` : "Confirmado";
+  confirmacionMesa.textContent = pedido.mesa;
+  confirmacionItems.replaceChildren();
+
+  pedido.items.forEach((item) => {
+    const li = document.createElement("li");
+    li.className = "pedido-dialog__item";
+
+    const descripcion = document.createElement("span");
+    descripcion.textContent = `${item.nombre} × ${item.cantidad}`;
+
+    const subtotal = document.createElement("strong");
+    subtotal.textContent = fmt(item.precio * item.cantidad);
+
+    li.append(descripcion, subtotal);
+
+    if (item.nota) {
+      const nota = document.createElement("small");
+      nota.textContent = `Nota: ${item.nota}`;
+      li.appendChild(nota);
+    }
+
+    confirmacionItems.appendChild(li);
+  });
+
+  confirmacionTotal.textContent = fmt(pedido.total);
+  if (!confirmacionPedido.open) confirmacionPedido.showModal();
+}
+
+confirmacionCerrar.addEventListener("click", () => confirmacionPedido.close());
 
 function renderResumen() {
   let cant = 0;
@@ -278,18 +318,23 @@ btnEnviar.addEventListener("click", async () => {
   btnEnviar.disabled = true;
   btnEnviar.textContent = "Enviando...";
 
-  const items = Array.from(carrito.values()).map((entry) => {
+  const resumen = Array.from(carrito.values()).map((entry) => {
     const notaInput = document.querySelector(`[data-nota="${entry.plato.id}"]`);
     return {
       plato_id: entry.plato.id,
+      nombre: entry.plato.nombre,
+      precio: Number(entry.plato.precio) || 0,
       cantidad: entry.cantidad,
       nota: (notaInput?.value || entry.nota || "").trim()
     };
   });
+  const clienteNombre = document.getElementById("cliente-nombre").value.trim();
+  const mesaEtiqueta = obtenerEtiquetaMesaActual();
+  const items = resumen.map(({ plato_id, cantidad, nota }) => ({ plato_id, cantidad, nota }));
 
   const { data, error } = await supabase.rpc("crear_comanda", {
     p_mesa_numero: numeroMesa,
-    p_cliente_nombre: document.getElementById("cliente-nombre").value.trim() || null,
+    p_cliente_nombre: clienteNombre || null,
     p_notas_generales: document.getElementById("notas-generales").value.trim() || null,
     p_items: items
   });
@@ -302,14 +347,22 @@ btnEnviar.addEventListener("click", async () => {
     return;
   }
 
-  const folio = data?.[0];
+  const folio = data?.[0] || {};
+  const totalServidor = Number(folio.total_estimado);
+  const totalResumen = resumen.reduce((total, item) => total + item.precio * item.cantidad, 0);
+
   carrito.clear();
   renderPlatos();
   renderResumen();
+  msgEl.style.display = "none";
 
-  mostrarMensaje(
-    `Pedido #${folio?.numero_comanda ?? ""} enviado a cocina para ${obtenerEtiquetaMesaActual()}. Total estimado: ${fmt(folio?.total_estimado)}.`
-  );
+  abrirConfirmacionPedido({
+    numero: folio.numero_comanda,
+    mesa: mesaEtiqueta,
+    cliente: clienteNombre,
+    items: resumen,
+    total: Number.isFinite(totalServidor) ? totalServidor : totalResumen
+  });
 });
 
 init();

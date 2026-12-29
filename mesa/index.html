@@ -284,6 +284,92 @@
       font-size: 1.15rem;
       line-height: 1;
     }
+
+    .pedido-dialog {
+      width: min(560px, calc(100% - 28px));
+      max-height: min(84vh, 760px);
+      padding: 0;
+      border: 0;
+      border-radius: 18px;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    }
+    .pedido-dialog::backdrop {
+      background: rgba(10, 8, 7, .82);
+      backdrop-filter: blur(5px);
+    }
+    .pedido-dialog__body {
+      padding: clamp(20px, 5vw, 30px);
+    }
+    .pedido-dialog__body h2 {
+      margin: 5px 44px 8px 0;
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      line-height: 1.15;
+    }
+    .pedido-dialog__gracias {
+      margin: 0 0 18px;
+      color: var(--muted);
+    }
+    .pedido-dialog__datos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 0 0 18px;
+    }
+    .pedido-dialog__datos div {
+      min-width: 0;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #fff;
+    }
+    .pedido-dialog__datos dt {
+      color: var(--muted);
+      font-size: .76rem;
+    }
+    .pedido-dialog__datos dd {
+      margin: 3px 0 0;
+      overflow-wrap: anywhere;
+      font-weight: 800;
+    }
+    .pedido-dialog__items {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0 0 16px;
+      border-bottom: 1px solid var(--line);
+      list-style: none;
+    }
+    .pedido-dialog__item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+      align-items: baseline;
+    }
+    .pedido-dialog__item small {
+      grid-column: 1 / -1;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+    .pedido-dialog__total {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 16px 0 20px;
+      font-size: 1.08rem;
+    }
+    .pedido-dialog__total strong {
+      font-size: 1.3rem;
+    }
+    .pedido-dialog__cerrar {
+      width: 100%;
+      min-height: 46px;
+    }
+    @media (max-width: 420px) {
+      .pedido-dialog__datos {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -339,6 +425,27 @@
       </div>
     </div>
   </div>
+
+
+  <dialog id="confirmacion-pedido" class="pedido-dialog"
+          aria-labelledby="confirmacion-titulo" aria-describedby="confirmacion-gracias">
+    <div class="pedido-dialog__body">
+      <p class="cat">Pedido recibido</p>
+      <h2 id="confirmacion-titulo">¡Gracias<span id="confirmacion-nombre"></span>!</h2>
+      <p id="confirmacion-gracias" class="pedido-dialog__gracias">
+        Tu pedido fue enviado a cocina. Aquí tienes el resumen:
+      </p>
+      <dl class="pedido-dialog__datos">
+        <div><dt>Número de comanda</dt><dd id="confirmacion-numero"></dd></div>
+        <div><dt>Mesa</dt><dd id="confirmacion-mesa"></dd></div>
+      </dl>
+      <ul id="confirmacion-items" class="pedido-dialog__items" aria-label="Detalle de platos del pedido"></ul>
+      <p class="pedido-dialog__total"><span>Total estimado</span><strong id="confirmacion-total"></strong></p>
+      <button id="confirmacion-cerrar" class="btn-enviar pedido-dialog__cerrar" type="button">
+        Listo, gracias
+      </button>
+    </div>
+  </dialog>
 
   <script src="../config.js"></script>
   <script type="module" src="./mesa.js"></script>
