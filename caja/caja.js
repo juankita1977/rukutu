@@ -194,6 +194,30 @@
     accessMessage.textContent = "";
     pinInput.focus();
   });
+dateInput.value = localDate();
 
-  dateInput.value = localDate();
+  const endDateInput = document.getElementById("fecha-hasta");
+  const rangeDownloadButton = document.getElementById("descargar-rango");
+
+  if (endDateInput && !endDateInput.value) {
+    endDateInput.value = dateInput.value || localDate();
+  }
+
+  rangeDownloadButton?.addEventListener("click", () => {
+    const desde = dateInput?.value;
+    const hasta = endDateInput?.value;
+
+    if (!desde || !hasta) {
+      alert("Selecciona fecha Desde y Hasta.");
+      return;
+    }
+    if (desde > hasta) {
+      alert("La fecha 'Desde' no puede ser mayor que 'Hasta'.");
+      return;
+    }
+
+    const params = new URLSearchParams({ desde, hasta, format: "csv" });
+    if (pin) params.set("pin", pin);
+    window.location.href = `/api/corte?${params.toString()}`;
+  });
 })();
