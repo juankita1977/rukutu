@@ -237,3 +237,4 @@ dateInput.value = localDate();
     a.remove();
     URL.revokeObjectURL(url);
   });
+})();
