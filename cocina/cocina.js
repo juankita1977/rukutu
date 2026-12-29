@@ -66,31 +66,28 @@ async function cargarYRenderizar() {
       });
     });
 const btnPagado = ticket.querySelector(".btn-pagado");
-if (btnPagado) {
-  btnPagado.addEventListener("click", async () => {
-    const { error } = await supabase
-      .from("pedidos")
-      .update({
-        pagado: true,
-        pagado_en: new Date().toISOString()
-      })
-      .eq("id", p.id);
+  if (btnPagado) {
+    btnPagado.addEventListener("click", async () => {
+      const { error } = await supabase
+        .from("pedidos")
+        .update({
+          pagado: true,
+          pagado_en: new Date().toISOString()
+        })
+        .eq("id", p.id);
 
-    if (error) {
-      console.error("Error al marcar pagado:", error);
-      return;
-    }
+      if (error) {
+        console.error("Error al marcar pagado:", error);
+        return;
+      }
 
-    ticket.remove();
-    await cargarYRenderizar();
-  });
-}
-    cargarYRenderizar();
-  });
-}
-  
-    gridEl.appendChild(ticket);
+      ticket.remove();
+      await cargarYRenderizar();
+    });
+  }
 
+  gridEl.appendChild(ticket);
+});
 function iniciarKds() {
   loginForm.style.display = "none";
   kdsApp.style.display = "block";
