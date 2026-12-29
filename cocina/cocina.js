@@ -87,9 +87,10 @@ const btnPagado = ticket.querySelector(".btn-pagado");
   }
 
   gridEl.appendChild(ticket);
-});
+  });
+}
+
 function iniciarKds() {
-  loginForm.style.display = "none";
   kdsApp.style.display = "block";
   cargarYRenderizar();
 
