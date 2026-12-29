@@ -203,7 +203,7 @@ dateInput.value = localDate();
     endDateInput.value = dateInput.value || localDate();
   }
 
-  rangeDownloadButton?.addEventListener("click", () => {
+  rangeDownloadButton?.addEventListener("click", async () => {
     const desde = dateInput?.value;
     const hasta = endDateInput?.value;
 
@@ -217,7 +217,23 @@ dateInput.value = localDate();
     }
 
     const params = new URLSearchParams({ desde, hasta, format: "csv" });
-    if (pin) params.set("pin", pin);
-    window.location.href = `/api/corte?${params.toString()}`;
+    const resp = await fetch(`/api/corte?${params.toString()}`, {
+      headers: pin ? { "x-caja-pin": pin } : {}
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      alert(err.error || `Error ${resp.status} al descargar el rango.`);
+      return;
+    }
+
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `corte_${desde}_a_${hasta}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   });
-})();
