@@ -102,14 +102,17 @@
         <h2 id="titulo-corte">Resumen del corte</h2>
         <p id="estado-carga" class="muted" role="status">Cargando corte…</p>
         <div class="barra">
-          <div class="filtros">
-            <label for="fecha-corte">Fecha de cierre (si está disponible)</label>
-            <input id="fecha-corte" type="date">
-            <button id="aplicar-fecha" class="btn" type="button">Actualizar</button>
-          </div>
-          <div class="acciones">
-            <button id="descargar-csv" class="btn" type="button" disabled>Descargar corte CSV</button>
-          </div>
+          <<div class="filtros">
+      <label for="fecha-corte">Desde</label>
+      <input id="fecha-corte" type="date">
+      <label for="fecha-hasta">Hasta</label>
+      <input id="fecha-hasta" type="date">
+      <button id="aplicar-fecha" class="btn" type="button">Actualizar</button>
+    </div>
+    <div class="acciones">
+      <button id="descargar-rango" class="btn" type="button">Descargar rango CSV</button>
+      <button id="descargar-csv" class="btn" type="button" disabled>Descargar corte CSV</button>
+    </div>
         </div>
         <p id="nota-filtro" class="nota-filtro"></p>
         <div class="resumen" aria-label="Resumen de pedidos entregados">
