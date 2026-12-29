@@ -99,7 +99,7 @@
       tbody.appendChild(tr);
     });
     empty.hidden = rows.length > 0;
-    downloadButton.disabled = false;
+    downloadButton.disabled = rows.length === 0;
     filterNote.textContent = filteredByDate === false
       ? "La vista no tiene la columna fecha_cierre; se muestra el corte completo."
       : filteredByDate === true
@@ -109,7 +109,7 @@
   }
 
   async function loadReport() {
-    if (!pin) return;
+    if (!pin) return false;
     status.textContent = "Consultando Supabase…";
     status.hidden = false;
     downloadButton.disabled = true;
@@ -129,12 +129,14 @@
       render(result.rows || [], result.fechaFiltrada, Boolean(result.truncated));
       status.textContent = "Corte actualizado.";
       accessMessage.textContent = "";
+      return true;
     } catch (error) {
       downloadButton.disabled = true;
       if (error.status === 401) {
         status.textContent = "";
         accessMessage.textContent = error.message || "PIN incorrecto.";
         reportPanel.hidden = true;
+        logoutButton.hidden = true;
         accessPanel.hidden = false;
         pin = "";
         pinInput.value = "";
@@ -142,10 +144,14 @@
       } else {
         status.textContent = error.message || "Error al consultar el corte.";
       }
+      return false;
     }
+  }
 
   function csvEscape(value) {
-    return '"' + String(value === undefined || value === null ? "" : value).replace(/"/g, '""') + '"';
+    let raw = String(value === undefined || value === null ? "" : value);
+    if (/^[=+\-@\t\r]/.test(raw)) raw = "'" + raw;
+    return '"' + raw.replace(/"/g, '""') + '"';
   }
 
   function downloadCsv() {
@@ -165,12 +171,14 @@
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    pin = pinInput.value;
+    pin = pinInput.value.trim();
     accessMessage.textContent = "";
-    accessPanel.hidden = true;
-    reportPanel.hidden = false;
-    logoutButton.hidden = false;
-    await loadReport();
+    const ok = await loadReport();
+    if (ok) {
+      accessPanel.hidden = true;
+      reportPanel.hidden = false;
+      logoutButton.hidden = false;
+    }
   });
 
   refreshButton.addEventListener("click", loadReport);
