@@ -91,17 +91,13 @@ const btnPagado = ticket.querySelector(".btn-pagado");
 }
 
 function iniciarKds() {
-  kdsApp.style.display = "block";
+  if (loginForm) {
+    loginForm.style.setProperty("display", "none", "important");
+    const loginWrap = loginForm.closest(".login-wrap, .auth-wrap, .login-container");
+    if (loginWrap) loginWrap.style.setProperty("display", "none", "important");
+  }
+  kdsApp.style.setProperty("display", "block", "important");
   cargarYRenderizar();
-
-  if (canal) supabase.removeChannel(canal);
-  canal = supabase
-    .channel("kds-live")
-    .on("postgres_changes", { event: "*", schema: "public", table: "pedidos" }, cargarYRenderizar)
-    .on("postgres_changes", { event: "*", schema: "public", table: "pedido_items" }, cargarYRenderizar)
-    .subscribe();
-}
-
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   errEl.textContent = "";
