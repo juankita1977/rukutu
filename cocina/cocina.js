@@ -51,10 +51,11 @@ async function cargarYRenderizar() {
       ${p.notas_generales ? `<div style="font-size:.85rem;color:#fde047;">Nota: ${p.notas_generales}</div>` : ""}
       <div style="margin-top:8px;font-weight:700;">Total: $${Number(p.total_estimado || 0).toFixed(2)}</div>
       <div class="acciones">
-        <button class="btn-estado" data-estado="preparando">Preparando</button>
-        <button class="btn-estado" data-estado="listo">Listo</button>
-        <button class="btn-estado" data-estado="entregado">Entregado</button>
-      </div>
+          <button class="btn-estado" data-estado="preparando">Preparando</button>
+          <button class="btn-estado" data-estado="listo">Listo</button>
+          <button class="btn-estado" data-estado="entregado">Entregado</button>
+          <button class="btn-pagado" data-id="${p.id}">Pagado</button>
+        </div>
     `;
 
     ticket.querySelectorAll("[data-estado]").forEach((btn) => {
@@ -63,7 +64,25 @@ async function cargarYRenderizar() {
         cargarYRenderizar();
       });
     });
+const btnPagado = ticket.querySelector(".btn-pagado");
+if (btnPagado) {
+  btnPagado.addEventListener("click", async () => {
+    const { error } = await supabase
+      .from("pedidos")
+      .update({
+        pagado: true,
+        pagado_en: new Date().toISOString()
+      })
+      .eq("id", p.id);
 
+    if (error) {
+      console.error("Error al marcar pagado:", error);
+      return;
+    }
+
+    cargarYRenderizar();
+  });
+}
     gridEl.appendChild(ticket);
   });
 }
