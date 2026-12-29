@@ -83,6 +83,9 @@ if (btnPagado) {
     cargarYRenderizar();
   });
 }
+    cargarYRenderizar();
+  });
+}
     gridEl.appendChild(ticket);
   });
 }
