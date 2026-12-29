@@ -96,7 +96,8 @@ function iniciarKds() {
     const loginWrap = loginForm.closest(".login-wrap, .auth-wrap, .login-container");
     if (loginWrap) loginWrap.style.setProperty("display", "none", "important");
   }
-  kdsApp.style.setProperty("display", "block", "important");
+  kdsApp.style.setProperty("display", "none", "important");
+  loginForm.style.setProperty("display", "grid", "important");
   cargarYRenderizar();
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
