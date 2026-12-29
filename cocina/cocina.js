@@ -81,6 +81,10 @@ if (btnPagado) {
       return;
     }
 
+    ticket.remove();
+    await cargarYRenderizar();
+  });
+}
     cargarYRenderizar();
   });
 }
