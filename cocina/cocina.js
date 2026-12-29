@@ -18,7 +18,8 @@ async function cargarYRenderizar() {
       mesas ( numero, etiqueta ),
       pedido_items ( id, nombre_snapshot, cantidad, nota )
     `)
-    .in("estado", ["nuevo", "preparando", "listo"])
+    .in("estado", ["nuevo", "preparando", "listo", "entregado"])
+    .eq("pagado", false)
     .order("creado_en", { ascending: true });
 
   if (error) {
