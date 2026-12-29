@@ -31,7 +31,6 @@ const FALLBACK_FOTOS = {
   "bolon-verde-huevo": "../assets/menu/bolon-verde-huevo.jpg",
   "sopa-atun": "../assets/menu/sopa-atun.jpg",
   "ceviche-mixto": "../assets/menu/ceviche-mixto.jpg",
-  "conchas-asadas": "../assets/menu/conchas-asadas.jpeg",
   "camarones-parrilla": "../assets/menu/camarones-parrilla.jpg",
   "corvina-frita": "../assets/menu/pescado-frito.jpg",
   "arroz-marinero": "../assets/menu/arroz-marinero.jpg",
@@ -114,7 +113,10 @@ function mostrarMensaje(texto, esError = false) {
 }
 
 // 2) Funciones y listeners del lightbox
+let focoAntesDelLightbox = null;
+
 function abrirLightbox(plato, fotoSrc) {
+  focoAntesDelLightbox = document.activeElement;
   lightboxImg.src = fotoSrc;
   lightboxImg.alt = plato.nombre;
   lightboxCat.textContent = plato.categoria || "Carta";
@@ -123,11 +125,15 @@ function abrirLightbox(plato, fotoSrc) {
   lightboxDesc.textContent = plato.descripcion || "";
   lightboxEl.classList.add("abierto");
   lightboxEl.setAttribute("aria-hidden", "false");
+  lightboxCerrar.focus();
 }
 
 function cerrarLightbox() {
   lightboxEl.classList.remove("abierto");
   lightboxEl.setAttribute("aria-hidden", "true");
+  if (focoAntesDelLightbox instanceof HTMLElement && focoAntesDelLightbox.isConnected) {
+    focoAntesDelLightbox.focus();
+  }
 }
 
 lightboxCerrar.addEventListener("click", cerrarLightbox);
