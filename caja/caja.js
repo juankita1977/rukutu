@@ -63,9 +63,10 @@
   }
 
   function isDelivered(row) {
-    const state = String(pick(row, ["estado"])).trim().toLocaleLowerCase("es");
-    return state === "entregado" || state === "entregada";
-  }
+  if (row.pagado === true) return true;
+  const state = String(pick(row, ["estado"])).trim().toLocaleLowerCase("es");
+  return state === "pagado";
+}
 
   function render(rows, filteredByDate, truncated) {
     currentRows = rows;
